@@ -9,10 +9,14 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--fg);background:#eef2f4}
 .app{display:flex;height:100%}
-.side{width:236px;flex:0 0 236px;background:linear-gradient(180deg,var(--side),var(--side2));color:#fff;display:flex;flex-direction:column;transition:width .2s,flex-basis .2s;z-index:20}
-.brand{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.side{position:fixed;left:0;top:0;bottom:0;width:264px;background:linear-gradient(180deg,var(--side),var(--side2));color:#fff;display:flex;flex-direction:column;z-index:30;transform:translateX(-102%);transition:transform .22s ease;box-shadow:6px 0 24px rgba(0,0,0,.18)}
+.app.open .side{transform:none}
+.shade{position:fixed;inset:0;background:rgba(8,30,34,.38);z-index:25;opacity:0;pointer-events:none;transition:opacity .2s}
+.app.open .shade{opacity:1;pointer-events:auto}
+.brand{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .brand b{display:block;font-size:15px;letter-spacing:.2px}
 .brand span{display:block;font-size:11.5px;opacity:.7;margin-top:3px}
+.xbtn{border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px;line-height:1;border-radius:8px;width:32px;height:32px;cursor:pointer;flex:0 0 32px}
 .nav{flex:1;padding:12px 10px;overflow-y:auto}
 .nlab{font-size:10.5px;font-weight:800;letter-spacing:.6px;opacity:.55;text-transform:uppercase;padding:6px 10px 8px}
 .ni{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:600;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer;margin:0 0 4px;opacity:.86}
@@ -23,46 +27,30 @@ html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,-apple-system,Ro
 .ni .tx small{font-size:11px;font-weight:500;opacity:.7;margin-top:1px}
 .ni[disabled]{opacity:.45;cursor:not-allowed}
 .ni[hidden]{display:none}
-.who{padding:12px 16px;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px}
+.who{padding:12px 16px 16px;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px}
 .who b{display:block;font-size:13px}
 .who span{opacity:.7}
-.colbtn{border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:12px;border-radius:8px;padding:6px 10px;margin:0 16px 14px;cursor:pointer}
-.app.mini .side{width:72px;flex-basis:72px}
-.app.mini .brand span,.app.mini .ni .tx,.app.mini .nlab,.app.mini .who{display:none}
-.app.mini .brand b{font-size:12px;text-align:center}
-.app.mini .ni{justify-content:center;padding:10px 0}
 .main{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
-.topm{display:none;align-items:center;gap:10px;background:var(--side);color:#fff;padding:10px 12px}
-.topm button{border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;border-radius:8px;width:40px;height:36px;cursor:pointer}
-.topm b{font-size:14px}
+.topm{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#0b3f48 0%,#0d5f6b 60%,#138a8c 100%);color:#fff;padding:6px 10px;min-height:44px}
+.topm button{border:0;background:rgba(255,255,255,.14);color:#fff;font-size:19px;border-radius:8px;width:38px;height:32px;cursor:pointer;flex:0 0 38px}
+.topm button:hover{background:rgba(255,255,255,.24)}
+.topm b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topm .tu{margin-left:auto;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 .frames{flex:1;position:relative}
 .frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .frames iframe[hidden]{display:none}
-.lock{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--fg3)}
-.lock div{max-width:420px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
-.lock b{display:block;color:var(--fg);font-size:16px;margin-bottom:6px}
-.shade{display:none}
-@media (max-width:820px){
-  .topm{display:flex}
-  .side{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .2s;width:260px}
-  .app.open .side{transform:none}
-  .app.open .shade{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
-  .colbtn{display:none}
-  .app.mini .side{width:260px}
-}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <aside class="side">
-    <div class="brand"><b>Mitra10 Percetakan Negara</b><span>Dashboard Toko 10005</span></div>
+    <div class="brand"><div><b>Mitra10 Percetakan Negara</b><span>Dashboard Toko 10005</span></div><button class="xbtn" id="xBtn" type="button" aria-label="Tutup menu">✕</button></div>
     <nav class="nav" id="nav"><div class="nlab">Menu</div></nav>
     <div class="who" id="who"><b>Belum login</b><span>Silakan login di menu Kontrol Outstanding</span></div>
-    <button class="colbtn" id="colBtn" type="button">« Kecilkan menu</button>
   </aside>
   <div class="shade" id="shade"></div>
   <main class="main">
-    <div class="topm"><button id="menuBtn" type="button" aria-label="Buka menu">☰</button><b id="topTitle">Dashboard</b></div>
+    <div class="topm"><button id="menuBtn" type="button" aria-label="Buka menu" title="Menu">☰</button><b id="topTitle">Dashboard</b><span class="tu" id="topUser"></span></div>
     <div class="frames" id="frames"></div>
   </main>
 </div>
@@ -76,6 +64,22 @@ var PAGES=[
   {id:"akurasi",label:"Kontrol Akurasi",sub:"WMS vs NAV",icon:"🎯",src:"Kontrol_Akurasi_WMS_vs_NAV.html",roles:["admin","editor","viewer"]}
 ];
 var LOGIN_PAGE="outstanding";
+/* Tema warna Kontrol Outstanding untuk menu lain (hanya saat dibuka dari menu ini; file aslinya tidak diubah) */
+var KOS_FONT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+var THEME={
+  dsl:':root{--bg:#f6f8f8!important;--panel:#ffffff!important;--fg:#10262b!important;--muted:#4a5d62!important;--line:#e3ebec!important;--grid:#eef4f4!important;--accent:#0d4f5a!important;--accent-2:#0b3f48!important;--accent-soft:#e6f2f2!important;--early:#13707d!important;--sd-ty:#0f8b8d!important;--sd-ly:#8fcfcf!important;--shadow:0 1px 2px rgba(13,79,90,.05),0 6px 20px rgba(13,79,90,.06)!important;--f-body:'+KOS_FONT+'!important;--f-num:'+KOS_FONT+'!important}'
+     +'body{font-family:'+KOS_FONT+'}'
+     +'.top{background:radial-gradient(1200px 300px at 85% -40%,rgba(242,165,65,.35),transparent 60%),linear-gradient(120deg,#0b3f48 0%,#0d5f6b 55%,#138a8c 100%)!important;box-shadow:0 10px 30px rgba(11,63,72,.18)!important}'
+     +'.top .eyebrow,.top .sub{color:#cfe7e8!important}'
+     +'.sd-tile.adj.ty{background:linear-gradient(135deg,#13707d 0%,#0d4f5a 100%)!important;outline-color:#8fcfcf!important}'
+     +'.sd-t tbody tr:hover td{background:#e6f2f2!important}'
+     +'.wrap .sd-t th.sd-grp.ly{background:#2f8f93!important}.wrap .sd-t th.sd-sub.ly{background:#3fa3a6!important}',
+  akurasi:':root{--navy:#0d4f5a!important;--accent:#0f8b8d!important;--teal:#13707d!important;--bg:#f6f8f8!important;--line:#e3ebec!important;--fg:#10262b!important;--fg2:#4a5d62!important;--fg3:#8a9a9e!important;--sh:0 1px 2px rgba(13,79,90,.05),0 6px 20px rgba(13,79,90,.06)!important}'
+     +'body{font-family:'+KOS_FONT+'}'
+     +'header.hero{background:radial-gradient(1200px 300px at 85% -40%,rgba(242,165,65,.35),transparent 60%),linear-gradient(120deg,#0b3f48 0%,#0d5f6b 55%,#138a8c 100%)!important;box-shadow:0 10px 30px rgba(11,63,72,.18)!important}'
+};
+function applyTheme(id,f){var css=THEME[id];if(!css)return;try{var d=f.contentDocument;if(!d||!d.head||d.getElementById("portalTheme"))return;var st=d.createElement("style");st.id="portalTheme";st.textContent=css;d.head.appendChild(st);
+  new MutationObserver(function(){if(st.parentNode&&st!==d.head.lastElementChild)d.head.appendChild(st)}).observe(d.head,{childList:true})}catch(e){}}
 var ROLE_L={admin:"Administrator",editor:"Editor",viewer:"Viewer",salper:"Salper"};
 /* ========================================================================== */
 var $=function(i){return document.getElementById(i)},USER=null,CUR=null,FR={},BTN={};
@@ -83,7 +87,7 @@ function allowed(p){return !p.roles||(USER&&p.roles.indexOf(USER.role)>=0)}
 PAGES.forEach(function(p){var b=document.createElement("button");b.className="ni";b.type="button";b.title=p.label;
   b.innerHTML='<span class="ic">'+p.icon+'</span><span class="tx">'+p.label+'<small>'+p.sub+'</small></span>';
   b.onclick=function(){go(p.id);$("app").classList.remove("open")};BTN[p.id]=b;$("nav").appendChild(b)});
-function frameOf(p){if(!FR[p.id]){var f=document.createElement("iframe");f.src=p.src;f.title=p.label;f.hidden=true;$("frames").appendChild(f);FR[p.id]=f}return FR[p.id]}
+function frameOf(p){if(!FR[p.id]){var f=document.createElement("iframe");f.addEventListener("load",function(){applyTheme(p.id,f)});f.src=p.src;f.title=p.label;f.hidden=true;$("frames").appendChild(f);FR[p.id]=f}return FR[p.id]}
 function dropFrame(id){if(FR[id]){FR[id].remove();delete FR[id]}}
 function go(id){var p=PAGES.filter(function(x){return x.id===id})[0]||PAGES[0];
   if(!allowed(p)){p=PAGES.filter(function(x){return x.id===LOGIN_PAGE})[0]}
@@ -94,11 +98,12 @@ function applyAuth(){PAGES.forEach(function(p){var ok=allowed(p);BTN[p.id].hidde
     BTN[p.id].title=ok?p.label:(USER?"Akun Anda tidak punya akses ke menu ini":"Login dulu di menu Kontrol Outstanding");if(!ok)dropFrame(p.id)});
   $("who").innerHTML=USER?"<b></b><span></span>":"<b>Belum login</b><span>Silakan login di menu Kontrol Outstanding</span>";
   if(USER){$("who").firstChild.textContent=USER.nama||USER.username;$("who").lastChild.textContent=ROLE_L[USER.role]||USER.role}
+  $("topUser").textContent=USER?"👤 "+(USER.nama||USER.username)+" · "+(ROLE_L[USER.role]||USER.role):""
   var cur=PAGES.filter(function(x){return x.id===CUR})[0];if(cur&&!allowed(cur))go(LOGIN_PAGE)}
 window.addEventListener("message",function(e){if(e.origin!==location.origin&&location.origin!=="null")return;var d=e.data;if(!d||!("kosAuth" in d))return;USER=d.kosAuth;applyAuth()});
 $("menuBtn").onclick=function(){$("app").classList.add("open")};$("shade").onclick=function(){$("app").classList.remove("open")};
-$("colBtn").onclick=function(){var m=$("app").classList.toggle("mini");this.textContent=m?"»":"« Kecilkan menu";try{localStorage.setItem("portal_mini",m?"1":"")}catch(e){}};
-try{if(localStorage.getItem("portal_mini")){$("app").classList.add("mini");$("colBtn").textContent="»"}}catch(e){}
+$("xBtn").onclick=function(){$("app").classList.remove("open")};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("app").classList.remove("open")});
 applyAuth();
 /* Kontrol Outstanding selalu dimuat dulu: di sana tempat login */
 frameOf(PAGES.filter(function(x){return x.id===LOGIN_PAGE})[0]);
