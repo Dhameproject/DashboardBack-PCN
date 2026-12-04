@@ -7,15 +7,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 
-:root{--bg:#f4f6fa;--card:#fff;--ink:#16213a;--ink2:#3d4a63;--mut:#6b778c;--line:#e2e7ef;--grid:#edf1f6;
- --brand:#1d3a8a;--accent:#2f6fed;--accent-soft:#e8f0fe;--tgt:#9aa6b8;
- --good:#0f8f6e;--warn:#b7791f;--bad:#c8372d;--good-bg:#e3f5ef;--warn-bg:#fdf3e1;--bad-bg:#fde8e6;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1320;--card:#151d2d;--ink:#e7ecf5;--ink2:#c3cbda;--mut:#93a0b6;--line:#26324a;--grid:#1e2940;
- --brand:#9db8ff;--accent:#6c9bff;--accent-soft:#1c2a4a;--tgt:#6f7d95;--good:#3ccf9f;--warn:#f0b54d;--bad:#ff7a6e;--good-bg:#12352c;--warn-bg:#3a2c12;--bad-bg:#3d1c1a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1320;--card:#151d2d;--ink:#e7ecf5;--ink2:#c3cbda;--mut:#93a0b6;--line:#26324a;--grid:#1e2940;
- --brand:#9db8ff;--accent:#6c9bff;--accent-soft:#1c2a4a;--tgt:#6f7d95;--good:#3ccf9f;--warn:#f0b54d;--bad:#ff7a6e;--good-bg:#12352c;--warn-bg:#3a2c12;--bad-bg:#3d1c1a;color-scheme:dark}
+:root{--bg:#f6f8f8;--card:#fff;--ink:#10262b;--ink2:#4a5d62;--mut:#6b7d82;--line:#e3ebec;--grid:#eef4f4;
+ --brand:#0d4f5a;--accent:#0f8b8d;--accent-soft:#e6f2f2;--tgt:#9aabae;
+ --good:#16a34a;--warn:#c27c0e;--bad:#dc4c3f;--good-bg:#e4f5ea;--warn-bg:#fdf3e1;--bad-bg:#fde8e6;--sh:0 1px 2px rgba(13,79,90,.05),0 6px 20px rgba(13,79,90,.06);color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:1320px;margin:0 auto;padding:16px 16px 40px}
 header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
 h1{margin:0;font-size:24px;color:var(--brand);letter-spacing:-.01em}
@@ -35,7 +31,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--ink2)}
 .tabs button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
 .filters label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--mut)}
-select,input[type=date],input[type=search]{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
+select,input[type=date],input[type=search],input[type=month],input[type=number]{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .grid2>.card{margin-bottom:0}
@@ -46,7 +42,7 @@ select,input[type=date],input[type=search]{font:inherit;font-size:14px;padding:7
 .kpi .l{font-size:12.5px;color:var(--mut);font-weight:600}
 .kpi .v{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
 .kpi .s{font-size:12px;color:var(--mut)}
-.kpi.hero{background:linear-gradient(135deg,#1d3a8a,#2f6fed);border:0;color:#fff}
+.kpi.hero{background:linear-gradient(135deg,#0d4f5a,#13707d);border:0;color:#fff}
 .kpi.hero .l,.kpi.hero .s{color:rgba(255,255,255,.85)}
 .kpi.hero .v{font-size:34px}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -55,7 +51,7 @@ select,input[type=date],input[type=search]{font:inherit;font-size:14px;padding:7
 .tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:560px}
 table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{position:sticky;top:0;background:var(--accent-soft);color:var(--brand);font-weight:700;z-index:1}
+th{position:sticky;top:0;background:var(--brand);color:#fff;font-weight:700;z-index:1}
 th.l,td.l{text-align:left}
 tbody tr:hover td{background:var(--accent-soft)}
 tfoot td{font-weight:700;background:var(--accent-soft);position:sticky;bottom:0}
@@ -152,47 +148,89 @@ td.wr{white-space:normal;min-width:130px;text-align:left}
 td.pnm{min-width:220px;max-width:320px;font-size:12px}
 .plt th.ph-r{background:#f3dcf3;color:#5b2468}.plt th.ph-n{background:#fbe3d3;color:#7a3b10}
 .plt td.pbad{background:var(--bad-bg);color:var(--bad);font-weight:600}.plt td.pok{background:var(--good-bg);color:var(--good)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .plt th.ph-r{background:#3a2440;color:#f0c8f5}:root:not([data-theme="light"]) .plt th.ph-n{background:#40291a;color:#f8cfb0}}
 .kpi .qi{font-size:11.5px;opacity:.9}
-.kpi.go{cursor:pointer;transition:border-color .15s,box-shadow .15s}.kpi.go:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(47,111,237,.15)}.kpi.go:hover .l{text-decoration:underline}
+.kpi.go{cursor:pointer;transition:border-color .15s,box-shadow .15s}.kpi.go:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(15,139,141,.18)}.kpi.go:hover .l{text-decoration:underline}
 .kpi .arr{opacity:.55;font-weight:700}.kpi.go:hover .arr{opacity:1}.kpi.go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .capturing .kpi .arr{display:none}
 .kpi .v button.n{color:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit}
 button.n{appearance:none;border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}button.n:hover{text-decoration:underline}.cardh .note{margin:2px 0 0}
+/* ===== tema Kontrol Outstanding ===== */
+.card,.kpi,.fbar{box-shadow:var(--sh)}
+.card{border-radius:12px}
+header.hero{margin:-16px -16px 14px;padding:22px 26px 20px;background:radial-gradient(1200px 300px at 85% -40%,rgba(242,165,65,.35),transparent 60%),linear-gradient(120deg,#0b3f48 0%,#0d5f6b 55%,#138a8c 100%);color:#fff;border-radius:0 0 22px 22px;box-shadow:0 10px 30px rgba(11,63,72,.18);align-items:flex-end}
+header.hero .eb{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#cfe7e8;margin-bottom:4px}
+header.hero h1{color:#fff;font-size:26px;font-weight:800;letter-spacing:-.02em}
+header.hero .sub,header.hero .sync{color:#cfe7e8}
+header.hero .sync.off{color:#ffd98a}
+header.hero .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+header.hero .btn:hover{background:rgba(255,255,255,.22);color:#fff}
+.tabs{gap:8px;border-bottom:0;padding:2px 0 4px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;margin:0;box-shadow:var(--sh)}
+.tabs button:hover{border-color:var(--accent)}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--brand),#13707d);color:#fff;border-color:var(--brand)}
+/* sumber data + upload (seperti Kontrol Outstanding) */
+.srcrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:12px}
+.srccard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;box-shadow:var(--sh);padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.srccard.none{border-left-color:#c9d4d6}
+.srccard .h{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-size:10.5px;font-weight:800;color:var(--brand);letter-spacing:.04em;text-transform:uppercase}
+.srccard .d{font-weight:800;font-size:14px;margin-top:2px;line-height:1.25}
+.srccard .k{font-size:9.5px;color:var(--mut);font-weight:800;letter-spacing:.05em;margin-top:4px;text-transform:uppercase}
+.srccard .r{font-size:12px;color:#13707d;font-weight:600}
+.srccard .s{font-size:11px;color:var(--mut)}
+.srccard .ft{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto}
+.srccard .ft button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--brand);border-radius:7px;width:26px;height:26px;cursor:pointer;font-size:13px;flex:none}
+.srccard .ft button:hover{border-color:var(--accent)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap;letter-spacing:0;text-transform:none}
+.pill.g{background:var(--good-bg);color:var(--good)}.pill.o{background:var(--warn-bg);color:var(--warn)}.pill.r{background:var(--bad-bg);color:var(--bad)}.pill.n{background:var(--grid);color:var(--mut)}
+.uplbox{grid-column:1/-1;border:1.5px dashed #bcd3d6;border-radius:12px;background:rgba(255,255,255,.6);padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.uplbox .ub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.uplbox .btn.primary{background:var(--brand);border-color:var(--brand);padding:10px 16px;font-size:14px}
+#p-shr .kpi .v{font-size:22px}#p-shr .kpi.hero .v{font-size:25px}
+.uplbox .hint{font-size:12px;color:var(--mut);max-width:980px;line-height:1.5}
+@media(max-width:600px){header.hero{margin:-12px -12px 12px;padding:18px 16px}.srcrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style>
 </head>
 <body>
 <main id="app">
-<div class="upd" id="upd" hidden></div>
-<header>
+<header class="hero">
   <div>
+    <div class="eb">Analisa Stock · Mitra10 Percetakan Negara</div>
     <h1>Analisa Stock PCN</h1>
     <div class="sub" id="meta">Memuat data…</div>
   </div>
   <div class="nocap" style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn" id="pin-btn" type="button" hidden>🔒 PIN edit</button>
     <button class="btn" id="cap" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Capture tab ini</button>
   </div>
 </header>
+<div class="srcrow nocap" id="srcrow">
+  <div id="srccards" style="display:contents"></div>
+  <div class="uplbox">
+    <div class="ub"><button class="btn primary" type="button" id="btnUpl">⬆ Upload Data</button><button class="btn" id="pin-btn" type="button" hidden>🔒 PIN edit</button></div>
+    <div class="hint">Bisa pilih beberapa file sekaligus: Stock Qty and Value, Replenishment Calculation by Date, Report ABCD Class (.csv), Item Planogram, History Sales (Retail and Distribution Sales), dan Report Adjust Breakage WMS. Jenis file dikenali otomatis. Sebelum disimpan, ringkasan isi file ditampilkan dulu di tab Data &amp; Upload.</div>
+  </div>
+</div>
+<div class="upd" id="upd" hidden></div>
 <nav class="tabs nocap" role="tablist" id="tabs">
   <button role="tab" data-t="sum" aria-selected="true">Summary</button>
   <button role="tab" data-t="det" aria-selected="false">Detail Item</button>
   <button role="tab" data-t="his" aria-selected="false">History Sales</button>
+  <button role="tab" data-t="shr" aria-selected="false">Shrinkage</button>
   <button role="tab" data-t="data" aria-selected="false">Data &amp; Upload</button>
 </nav>
 <div id="msg" role="status"></div>
 <section id="p-sum" class="page"></section>
 <section id="p-det" class="page" hidden></section>
 <section id="p-his" class="page" hidden></section>
+<section id="p-shr" class="page" hidden></section>
 <section id="p-data" class="page" hidden>
   <div class="card">
     <h2>Upload data harian</h2>
-    <p class="note">Upload file <b>Stock Qty and Value</b> (.xlsx), <b>Replenishment Calculation by Date</b> (.xlsx), dan <b>Report ABCD Class</b> (.csv), <b>Item Planogram</b> (.xlsx), dan <b>History Sales</b> (Retail and Distribution Sales .xlsx, boleh ±30 MB). Bisa sekaligus atau salah satu saja. Jenis file dikenali otomatis. Sebelum disimpan, ringkasan isi file ditampilkan dulu untuk dicek.</p>
+    <p class="note">Upload file <b>Stock Qty and Value</b> (.xlsx), <b>Replenishment Calculation by Date</b> (.xlsx), dan <b>Report ABCD Class</b> (.csv), <b>Item Planogram</b> (.xlsx), dan <b>History Sales</b> (Retail and Distribution Sales .xlsx, boleh ±30 MB), serta <b>Report Adjust Breakage WMS</b> (.xlsx, untuk tab Shrinkage). Bisa sekaligus atau salah satu saja. Jenis file dikenali otomatis. Sebelum disimpan, ringkasan isi file ditampilkan dulu untuk dicek.</p>
     <div class="lockmsg" id="up-lock" hidden>🔒 Upload data perlu PIN edit. <button class="btn primary" type="button" id="up-pin">Masukkan PIN</button></div>
     <div class="drop" id="drop" tabindex="0" role="button">
       <input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-      <div><b>Tarik file ke sini atau klik untuk memilih</b><div class="sub">Stock Qty and Value (.xlsx) · Replenishment Calculation by Date (.xlsx) · Report ABCD Class (.csv) · Item Planogram (.xlsx) · History Sales (.xlsx) · bisa beberapa file sekaligus</div></div>
+      <div><b>Tarik file ke sini atau klik untuk memilih</b><div class="sub">Stock Qty and Value (.xlsx) · Replenishment Calculation by Date (.xlsx) · Report ABCD Class (.csv) · Item Planogram (.xlsx) · History Sales (.xlsx) · Report Adjust Breakage WMS (.xlsx) · bisa beberapa file sekaligus</div></div>
     </div>
   </div>
   <div class="card"><h2>Download template</h2><p class="note">Template kosong dengan judul kolom yang dikenali dashboard, untuk mengisi atau memperbaiki data secara manual lalu diupload di atas. Baris contoh boleh dihapus atau ditimpa. Jangan ubah nama kolom; tanggal data ditulis di baris judul (Stock Date / Replenishment Date) atau di nama file (ABCD Class).</p>
@@ -216,6 +254,7 @@ button.n{appearance:none;border:0;background:none;padding:0;color:var(--accent);
       <li><b>Perlu order</b> = item Repsis yang Qty di Stock Qty and Value <b>di bawah Minimum Stock</b> dan <b>tidak ada Outstanding PO maupun Outstanding TR</b> (termasuk TR dari store lain).</li>
       <li><b>Stockout Planogram</b>: dihitung per <b>baris</b> Item Planogram (item di beberapa lokasi dihitung beberapa kali), Consignment ikut dihitung. Repsis = No Item ada di Replenishment. <b>Stock = Nol</b> = Qty di Stock Qty and Value tepat 0 (minus tidak termasuk; item yang tidak ada di file stok dihitung 0). <b>Stock &lt; Half Capacity</b> = Qty di bawah setengah Capacity baris tersebut, termasuk Qty 0 dan minus (item Stock = Nol juga masuk di sini). % = dibagi ∑ Item kelompoknya.</li>
       <li><b>History Sales</b> (khusus file ini, upload <b>menambah</b> data): file transaksi Retail and Distribution Sales diringkas per No Item per tanggal. Penjualan pada rentang Posting Date file baru yang sudah tersimpan <b>diganti</b> isi file baru (data sama tidak dobel), tanggal lain tetap. Tab History Sales memakai 6 bulan terakhir (bisa dipilih lewat filter Bulan) (Net Qty = Sales Qty + Return Qty, Amount Exclude Tax). <b>Tidak terjual</b> = total Net Qty periode tersebut 0 atau kurang. <b>Dead stock</b> = Qty stok &gt; 0 dan tidak terjual selama periode History Sales. Type Brand item tanpa penjualan diambil dari brand yang sama.</li>
+      <li><b>Shrinkage</b> = kerugian barang toko, dibagi 2: <b>Known Loss</b> (breakage / barang rusak) dari <b>Report Adjust Breakage WMS</b>, dan <b>Unknown Loss</b> (kehilangan) yang diisi manual di tab Shrinkage. Nilai Known Loss = Total Value Breakage dibalik tanda (positif = rugi; adjust plus mengurangi kerugian). Upload Breakage <b>menambah</b> data: baris pada rentang Start Date – End Date file baru menggantikan baris lama di rentang itu, tanggal lain tetap. Remark disamakan huruf besar dan spasinya dirapikan; Adjust By berupa email disamakan dengan username. % Sales = Shrinkage ÷ Amount Exclude Tax History Sales bulan yang sama.</li>
       <li><b>Cover (hari)</b> = Qty Stock Qty and Value ÷ Average Sales per hari. Kosong jika Average Sales 0.</li>
       <li>Item Non Repsis dikelompokkan dari Quantity: Ada stok (&gt; 0), Stok 0, Minus (&lt; 0).</li>
       <li><b>Update = ganti, bukan tambah</b> (kecuali History Sales). Upload Stock Qty and Value baru menghapus seluruh item Stock Qty and Value yang lama lalu menggantinya dengan isi file baru. Begitu juga Replenishment Calculation by Date, Report ABCD Class, dan Item Planogram. <b>Kecuali History Sales</b>: menambah data, tanggal yang sama diganti. Item yang tidak ada di file baru tidak akan muncul lagi di dashboard. Yang tetap disimpan hanya ringkasan angka per tanggal di Riwayat harian (tanggal yang sama ditimpa).</li>
@@ -352,6 +391,7 @@ function mergeSales(o, n) {
   return {kind: "sales", fmt: 2, from: o.from < n.from ? o.from : n.from, date: o.date > n.date ? o.date : n.date, at: n.at, file: n.file, upAt: n.upAt, lines: sumBy(batches, function (b) { return b.lines || 0; }), dict: D.arr, rows: rows, batches: batches};
 }
 function sniff(rows) {
+  var hb = findHead(rows, ["item code", "reason adjust", "total value breakage"]); if (hb >= 0) return parseBrk(rows, hb);
   var h = findHead(rows, ["item no", "quantity", "store code"]); if (h >= 0) return parseStock(rows, h);
   h = findHead(rows, ["item no", "stock on hand", "reorder point"]); if (h >= 0) return parseRepl(rows, h);
   h = findHead(rows, ["item no", "net qty (sales qty + return qty)", "amount exclude tax"]); if (h >= 0) return parseSales(rows, h);
@@ -368,6 +408,7 @@ var KD = {minus: "Minus", out: "Stok 0", rop: "Di bawah Min", normal: "Normal", 
 var KORD = ["minus", "out", "rop", "normal", "over", "ada"];
 var SRC = {both: "Repsis", stock: "Non Repsis", repl: "Hanya di Repsis", cons: "Consignment"};
 function build() {
+  BRKR = null;
   ITEMS = []; IDX = {}; CITEMS = []; CIDX = {};
   var sd = STK ? STK.dict : [], rd = RPL ? RPL.dict : [];
   EXC = {n: 0, v: 0}; var CONS = {}, FC = null;
@@ -447,7 +488,7 @@ function newSF() { return {cat: [], ty: [], mb: [], cls: []}; }
 function newDF() { return {cat: [], sub: [], mb: [], ty: [], src: [], kd: [], cls: [], od: [], dq: [], nw: [], q: "", sort: "v", stp: 0, need: 0, qneg: 0, pg: [], tb: [], sl: []}; }
 var ST = {tab: "sum", sf: newSF(), df: newDF(), all: false, pend: null, cr: [], cn: [], hs: {mo: [], tb: [], cat: [], mb: [], cons: 0, grp: "cat", m: "v", q: "", all: false}};
 var MSO = "";
-try { var t0 = localStorage.getItem("inv_tab"); if (t0 && /^(sum|det|his|data)$/.test(t0)) ST.tab = t0; } catch (e) {}
+try { var t0 = localStorage.getItem("inv_tab"); if (t0 && /^(sum|det|his|shr|data)$/.test(t0)) ST.tab = t0; } catch (e) {}
 function getA(k) { if (k === "pnx") return PNX; var p = k.split("."); return p.length > 1 ? ST[p[0]][p[1]] : ST[k]; }
 function setA(k, v) { if (k === "hs.mo") { ST.hs.mo = v; salesCalc(); return; } if (k === "pnx") { PNX = v; try { localStorage.setItem("inv_pnx", JSON.stringify(v)); } catch (e) {} planoFlags(); return; } var p = k.split("."); if (p.length > 1) ST[p[0]][p[1]] = v; else ST[k] = v; ST.all = false; }
 function opts(A, key, lab) { var m = {}; A.forEach(function (it) { var v = it[key]; if (v != null && v !== "") m[v] = 1; }); return Object.keys(m).sort().map(function (k) { return [k, lab ? lab(k) : k]; }); }
@@ -476,25 +517,38 @@ document.addEventListener("pointermove", function (e) { var t = e.target.closest
 var CAMI = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function capBtn(id) { return '<button class="btn nocap" type="button" data-cap="' + id + '">' + CAMI + "Capture</button>"; }
 function render() {
-  if (!SYNC.first && !ITEMS.length && !SAL) { $("meta").textContent = "Memuat data…"; ["sum", "det", "his", "data"].forEach(function (t) { $("p-" + t).hidden = ST.tab !== t; }); if (ST.tab !== "data") $("p-" + ST.tab).innerHTML = '<div class="card empty">Memuat data…</div>'; else renderData(); return; }
+  if (!SYNC.first && !ITEMS.length && !SAL && !BRK && !UL.length) { $("meta").textContent = "Memuat data…"; ["sum", "det", "his", "shr", "data"].forEach(function (t) { $("p-" + t).hidden = ST.tab !== t; }); if (ST.tab !== "data") $("p-" + ST.tab).innerHTML = '<div class="card empty">Memuat data…</div>'; else renderData(); return; }
   $("meta").textContent = STK ? (STK.store ? STK.store + " · " : "") + "Stok " + dl(STK.date) + (RPL ? " · Replenishment " + dl(RPL.date) : "") : RPL ? "Replenishment " + dl(RPL.date) + " · Stock Qty and Value belum diupload" : "Belum ada data";
-  ["sum", "det", "his", "data"].forEach(function (t) { $("p-" + t).hidden = ST.tab !== t; });
+  ["sum", "det", "his", "shr", "data"].forEach(function (t) { $("p-" + t).hidden = ST.tab !== t; });
   [].forEach.call($("tabs").children, function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-t") === ST.tab)); });
   $("cap").hidden = ST.tab === "data";
-  renderUpd();
+  renderUpd(); renderSrc();
   if (ST.tab === "data") return renderData();
-  if (!ITEMS.length && !(ST.tab === "his" && SAL)) { $("p-" + ST.tab).innerHTML = '<div class="card empty">Belum ada data. Buka tab <b>Data &amp; Upload</b> untuk mengunggah Stock Qty and Value dan Replenishment Calculation by Date.</div>'; return; }
-  (ST.tab === "sum" ? renderSum : ST.tab === "his" ? renderHis : renderDet)();
+  if (!ITEMS.length && !(ST.tab === "his" && SAL) && ST.tab !== "shr") { $("p-" + ST.tab).innerHTML = '<div class="card empty">Belum ada data. Buka tab <b>Data &amp; Upload</b> untuk mengunggah Stock Qty and Value dan Replenishment Calculation by Date.</div>'; return; }
+  (ST.tab === "sum" ? renderSum : ST.tab === "his" ? renderHis : ST.tab === "shr" ? renderShr : renderDet)();
+}
+var SRCN = [["stock", "Stock Qty and Value", "Stock Qty and Value", "stock"], ["repl", "Replenishment", "Replenishment Calculation by Date", "repl"], ["abcd", "ABCD Class", "Report ABCD Class", "abcd"], ["plano", "Item Planogram", "Item Planogram", "plano"], ["sales", "History Sales", "Retail and Distribution Sales", ""], ["brk", "Breakage", "Report Adjust Breakage WMS", ""]];
+function renderSrc() {
+  var el = $("srccards"); if (!el) return; var td = dayN(todayISO());
+  var X = {stock: STK, repl: RPL, abcd: ABC, plano: PLN, sales: SAL, brk: BRK};
+  el.innerHTML = SRCN.map(function (c) { var x = X[c[0]], dt = x ? (c[0] === "plano" ? (x.upAt || "").slice(0, 10) || x.date : x.date) : "", age = dt ? td - dayN(dt) : null;
+    var pill = !x ? '<span class="pill n">Belum ada</span>' : age <= 0 ? '<span class="pill g">Hari ini</span>' : age === 1 ? '<span class="pill o">Kemarin</span>' : '<span class="pill r">' + age + " hari lalu</span>";
+    var big = !x ? "Belum diupload" : (c[0] === "sales" || c[0] === "brk") ? dl(x.from) + " – " + dl(x.date) : c[0] === "plano" ? "Diupload " + dl(dt) : dl(x.date) + (x.at && x.at.length > 11 ? " pukul " + x.at.slice(11) : "");
+    var cntTxt = !x ? "" : c[0] === "plano" ? n0(plItems(x)) + " item unik" : c[0] === "sales" ? n0(x.rows.length) + " item terjual/retur" : c[0] === "brk" ? n0(x.rows.length) + " baris adjust" : n0(x.rows.length) + " SKU";
+    return '<div class="srccard' + (x ? "" : " none") + '"><div class="h"><span>' + esc(c[1]) + "</span>" + pill + '</div><div class="d">' + esc(big) + '</div><div class="k">Tarik report</div><div class="ft"><div><div class="r">' + esc(c[2]) + '</div><div class="s">' + esc(cntTxt) + "</div></div>" + (c[3] ? '<button type="button" data-tpl="' + c[3] + '" title="Download template ' + esc(c[2]) + '">↓</button>' : "") + "</div></div>"; }).join("");
 }
 function renderUpd() {
   var u = $("upd"); if (!STK && !RPL) { u.hidden = true; return; } u.hidden = false;
   var td = todayISO(), old = (STK && STK.date < td) || (RPL && RPL.date < td), diff = STK && RPL && STK.date !== RPL.date;
   var at = function (x) { return x.at ? dl(x.at.slice(0, 10)) + " pukul " + x.at.slice(11) : "—"; };
   var up = function (x) { if (!x.upAt) return ""; var d = new Date(x.upAt); return " · diupload " + d.toLocaleDateString("id-ID", {day: "numeric", month: "short"}) + " " + d.toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit"}); };
-  u.className = "upd" + (old || diff ? " old" : "");
+  if (!old && !diff) { u.hidden = true; return; }
+  u.className = "upd old";
+  u.innerHTML = (diff ? "<span><b>⚠ Tanggal Stock Qty and Value (" + dl(STK.date) + ") berbeda dengan Replenishment (" + dl(RPL.date) + ").</b></span>" : "") + (old ? "<span><b>⚠ Data stok bukan hari ini, upload data terbaru.</b></span>" : ""); return;
   u.innerHTML = "<span>🕒 Stock Qty and Value: <b>" + (STK ? dlH(STK.date) : "belum ada") + "</b>" + (STK ? " (ditarik " + at(STK) + up(STK) + ")" : "") + "</span>"
     + "<span>Replenishment: <b>" + (RPL ? dlH(RPL.date) : "belum ada") + "</b>" + (RPL ? " (ditarik " + at(RPL) + up(RPL) + ")" : "") + "</span>"
     + "<span>History Sales: <b>" + (SAL ? dl(SAL.from) + " – " + dl(SAL.date) : "belum ada") + "</b></span>"
+    + "<span>Breakage: <b>" + (BRK ? dl(BRK.from) + " – " + dl(BRK.date) : "belum ada") + "</b></span>"
     + "<span>Item Planogram: <b>" + (PLN ? "diupload " + dl(PLN.upAt ? PLN.upAt.slice(0, 10) : PLN.date) : "belum ada") + "</b></span>"
     + "<span>ABCD Class: <b>" + (ABC ? dlH(ABC.date) : "belum ada (Class dari Stock Qty and Value)") + "</b></span>"
     + (diff ? "<span><b>⚠ Tanggal kedua file berbeda.</b></span>" : "") + (old ? "<span><b>⚠ Data bukan hari ini, upload data terbaru.</b></span>" : "");
@@ -716,8 +770,8 @@ function hsXL() { var L = ST.hsRows || [], M = salesMonths(), aoa = [["Category"
 function FCN() { return ITEMS.filter(function (it) { return it.s && it.ab; }).length; }
 function renderData() {
   var info = function (x, lab, extra) { if (!x) return '<h3 style="margin-top:12px">' + lab + '</h3><p class="note">Belum ada data.</p>';
-    return '<h3 style="margin-top:12px">' + lab + '</h3><div class="tw"><table><tbody><tr><td class="l">File</td><td class="l">' + esc(x.file || lab) + '</td></tr><tr><td class="l">Tanggal data</td><td class="l">' + dlH(x.date) + '</td></tr><tr><td class="l">Ditarik</td><td class="l">' + (x.at ? dl(x.at.slice(0, 10)) + " " + x.at.slice(11) : "—") + '</td></tr><tr><td class="l">Diupload</td><td class="l">' + (x.upAt ? new Date(x.upAt).toLocaleString("id-ID") : "—") + '</td></tr><tr><td class="l">Isi</td><td class="l">' + (x.kind === "plano" ? n0(plItems(x)) + " item unik" : x.kind === "sales" ? n0(x.rows.length) + " item terjual/retur" : n0(x.rows.length) + " SKU") + (extra || "") + "</td></tr></tbody></table></div>"; };
-  $("d-status").innerHTML = info(STK, "Stock Qty and Value", STK ? " (termasuk " + n0(EXC.n) + " SKU Consignment yang tidak dianalisa) · nilai tanpa Consignment " + rp(sumBy(ITEMS, function (it) { return it.s ? it.v : 0; })) : "") + info(RPL, "Replenishment Calculation by Date") + info(SAL, "History Sales", SAL ? " · periode " + dl(SAL.from) + " – " + dl(SAL.date) + (SAL.batches && SAL.batches.length ? "<br>Upload tersimpan: " + SAL.batches.map(function (b) { return dl(b.from) + " – " + dl(b.to) + (b.file ? " (" + esc(b.file) + ")" : ""); }).join("<br>") : "") : "") + info(PLN, "Item Planogram") + info(ABC, "Report ABCD Class (Function Class)", ABC && FCN() ? " · cocok dengan " + n0(FCN()) + " SKU stok" : "");
+    return '<h3 style="margin-top:12px">' + lab + '</h3><div class="tw"><table><tbody><tr><td class="l">File</td><td class="l">' + esc(x.file || lab) + '</td></tr><tr><td class="l">Tanggal data</td><td class="l">' + dlH(x.date) + '</td></tr><tr><td class="l">Ditarik</td><td class="l">' + (x.at ? dl(x.at.slice(0, 10)) + " " + x.at.slice(11) : "—") + '</td></tr><tr><td class="l">Diupload</td><td class="l">' + (x.upAt ? new Date(x.upAt).toLocaleString("id-ID") : "—") + '</td></tr><tr><td class="l">Isi</td><td class="l">' + (x.kind === "plano" ? n0(plItems(x)) + " item unik" : x.kind === "sales" ? n0(x.rows.length) + " item terjual/retur" : x.kind === "brk" ? n0(x.rows.length) + " baris adjust" : n0(x.rows.length) + " SKU") + (extra || "") + "</td></tr></tbody></table></div>"; };
+  $("d-status").innerHTML = info(STK, "Stock Qty and Value", STK ? " (termasuk " + n0(EXC.n) + " SKU Consignment yang tidak dianalisa) · nilai tanpa Consignment " + rp(sumBy(ITEMS, function (it) { return it.s ? it.v : 0; })) : "") + info(RPL, "Replenishment Calculation by Date") + info(SAL, "History Sales", SAL ? " · periode " + dl(SAL.from) + " – " + dl(SAL.date) + (SAL.batches && SAL.batches.length ? "<br>Upload tersimpan: " + SAL.batches.map(function (b) { return dl(b.from) + " – " + dl(b.to) + (b.file ? " (" + esc(b.file) + ")" : ""); }).join("<br>") : "") : "") + info(BRK, "Report Adjust Breakage WMS (Shrinkage · Known Loss)", BRK ? " · periode " + dl(BRK.from) + " – " + dl(BRK.date) + (BRK.batches && BRK.batches.length ? "<br>Upload tersimpan: " + BRK.batches.map(function (b) { return dl(b.from) + " – " + dl(b.to) + (b.file ? " (" + esc(b.file) + ")" : ""); }).join("<br>") : "") : "") + info(PLN, "Item Planogram") + info(ABC, "Report ABCD Class (Function Class)", ABC && FCN() ? " · cocok dengan " + n0(FCN()) + " SKU stok" : "");
   var hs = Object.keys(HIST).sort().reverse();
   $("d-hist").innerHTML = hs.length ? '<div class="tw"><table><thead><tr><th class="l">Tanggal stok</th><th>SKU stok</th><th>Nilai stok</th><th>Repsis</th><th>Non Repsis</th><th>Hanya di Repsis</th><th>Stok minus</th><th>Stok 0 (Repsis)</th><th>Di bawah Min</th><th>Over Max</th><th>Nilai Over Max</th><th class="nocap"></th></tr></thead><tbody>'
     + hs.map(function (d) { var o = HIST[d]; return '<tr><td class="l">' + dlH(d) + "</td><td>" + n0(o.sku) + "</td><td>" + rpT(o.val) + "</td><td>" + n0(o.inR) + "</td><td>" + n0(o.outR) + "</td><td>" + n0(o.onlyR) + '</td><td class="neg">' + n0(o.minus) + "</td><td>" + n0(o.out) + "</td><td>" + n0(o.rop) + "</td><td>" + n0(o.over) + "</td><td>" + rpT(o.overv) + '</td><td class="nocap"><button class="btn danger" type="button" style="padding:3px 8px;font-size:12px" data-hdel="' + esc(d) + '">Hapus</button></td></tr>'; }).join("") + "</tbody></table></div>"
@@ -750,13 +804,14 @@ function renderPrev() {
   var P = ST.pend, el = $("prev"); if (!P) { el.innerHTML = ""; return; }
   var S2 = P.stock || STK, R2 = P.repl || RPL, h = '<div class="card prev"><h2>Cek dulu sebelum disimpan</h2>';
   if (P.notes.length) h += '<p class="neg">' + P.notes.join("<br>") + "</p>";
-  var line = function (x, lab, extra) { return "<tr><td class=\"l\"><b>" + lab + "</b><div class=\"sub\">" + esc(x.file) + '</div></td><td class="l">' + dlH(x.date) + (x.at ? '<div class="sub">ditarik ' + dl(x.at.slice(0, 10)) + " " + x.at.slice(11) + "</div>" : "") + '</td><td class="l">' + (x.kind === "plano" ? n0(plItems(x)) + " item unik" : x.kind === "sales" ? n0(x.rows.length) + " item terjual/retur" : n0(x.rows.length) + " SKU") + (extra || "") + "</td></tr>"; };
+  var line = function (x, lab, extra) { return "<tr><td class=\"l\"><b>" + lab + "</b><div class=\"sub\">" + esc(x.file) + '</div></td><td class="l">' + dlH(x.date) + (x.at ? '<div class="sub">ditarik ' + dl(x.at.slice(0, 10)) + " " + x.at.slice(11) + "</div>" : "") + '</td><td class="l">' + (x.kind === "plano" ? n0(plItems(x)) + " item unik" : x.kind === "sales" ? n0(x.rows.length) + " item terjual/retur" : x.kind === "brk" ? n0(x.rows.length) + " baris adjust" : n0(x.rows.length) + " SKU") + (extra || "") + "</td></tr>"; };
   var keepS = function (x) { return {rows: x.rows.filter(function (r) { return !isCons(x.dict[r[8]], r[1]); })}; }, keepR = function (x) { return {rows: x.rows.filter(function (r) { return !/^\s*C\//i.test(r[1]); })}; };
-  if (P.stock || P.repl || P.abcd || P.plano || P.sales) {
+  if (P.stock || P.repl || P.abcd || P.plano || P.sales || P.brk) {
     h += '<div class="tw"><table><thead><tr><th class="l">File</th><th class="l">Tanggal data</th><th class="l">Isi</th></tr></thead><tbody>'
       + (P.stock ? (function () { var k = keepS(P.stock); return line(P.stock, "Stock Qty and Value", " · " + n0(P.stock.rows.length - k.rows.length) + " SKU Consignment tidak dianalisa · nilai tanpa Consignment " + rp(sumBy(k.rows, function (r) { return r[12]; })) + " · " + n0(cnt(k.rows, function (r) { return r[9] < 0; })) + " SKU minus"); })() : "")
       + (P.abcd ? (function () { var cc = {}; P.abcd.rows.forEach(function (r) { cc[r[1] || "-"] = (cc[r[1] || "-"] || 0) + 1; }); return line(P.abcd, "Report ABCD Class", " · Function Class " + Object.keys(cc).sort().map(function (k) { return k + ": " + n0(cc[k]); }).join(", ")); })() : "")
       + (P.sales ? line(P.sales, "History Sales (Retail and Distribution Sales)", " · " + n0(P.sales.lines) + " baris transaksi · periode " + dl(P.sales.from) + " – " + dl(P.sales.date) + " · Net Qty " + n0(sumBy(P.sales.rows, function (r) { return sumBy(r[6], function (e) { return e[1]; }); })) + " · Amount " + rp(sumBy(P.sales.rows, function (r) { return sumBy(r[6], function (e) { return e[2]; }); }))) : "")
+      + (P.brk ? line(P.brk, "Report Adjust Breakage WMS (Known Loss)", " · periode " + dl(P.brk.from) + " – " + dl(P.brk.date) + " · nilai breakage " + rp(-sumBy(P.brk.rows, function (r) { return r[11]; }))) : "")
       + (P.plano ? line(P.plano, "Item Planogram", " · " + n0(P.plano.dict.length) + " Name · " + n0(P.plano.rows.length) + " baris lokasi · total Capacity " + n0(sumBy(P.plano.rows, function (r) { return r[1]; }))) : "")
       + (P.repl ? line(P.repl, "Replenishment Calculation by Date", " · " + n0(cnt(P.repl.rows, function (r) { return r[21] > r[19]; })) + " SKU di atas Max") : "") + "</tbody></table></div>";
     if (S2 && R2) { S2 = keepS(S2); R2 = keepR(R2); var si = {}, ri = {}; S2.rows.forEach(function (r) { si[r[0]] = 1; }); R2.rows.forEach(function (r) { ri[r[0]] = 1; });
@@ -765,6 +820,7 @@ function renderPrev() {
       if ((P.stock || STK).date !== (P.repl || RPL).date) h += '<p class="warnline">⚠ Tanggal Stock Qty and Value (' + dl((P.stock || STK).date) + ") berbeda dengan Replenishment (" + dl((P.repl || RPL).date) + "). Pastikan memang ini file yang dimaksud.</p>"; }
     else if (P.stock || P.repl) h += '<p class="warnline">' + (S2 ? "Replenishment Calculation by Date belum ada, perbandingan baru lengkap setelah file itu diupload." : "Stock Qty and Value belum ada, perbandingan baru lengkap setelah file itu diupload.") + "</p>";
     var rep = [P.stock && STK ? "Stock Qty and Value lama (" + dl(STK.date) + ", " + n0(STK.rows.length) + " baris)" : "", P.repl && RPL ? "Replenishment lama (" + dl(RPL.date) + ", " + n0(RPL.rows.length) + " baris)" : "", P.abcd && ABC ? "ABCD Class lama (" + dl(ABC.date) + ", " + n0(ABC.rows.length) + " baris)" : "", P.plano && PLN ? "Item Planogram lama (" + n0(plItems(PLN)) + " item)" : "", ""].filter(Boolean);
+    if (P.brk) h += '<p class="warnline">➕ Breakage <b>ditambahkan</b> ke data Shrinkage yang sudah ada' + (BRK ? " (" + dl(BRK.from) + " – " + dl(BRK.date) + ")" : "") + '. Baris tanggal ' + dl(P.brk.from) + " – " + dl(P.brk.date) + " yang sudah tersimpan akan <b>diganti</b> isi file ini (tidak dobel). Tanggal lain tetap.</p>";
     if (P.sales) h += '<p class="warnline">➕ History Sales <b>ditambahkan</b> ke data yang sudah ada' + (SAL ? " (" + dl(SAL.from) + " – " + dl(SAL.date) + ")" : "") + '. Penjualan tanggal ' + dl(P.sales.from) + " – " + dl(P.sales.date) + " yang sudah tersimpan akan <b>diganti</b> dengan isi file ini, sehingga data yang sama tidak terhitung dua kali. Tanggal lain tetap.</p>";
     if (rep.length) h += '<p class="warnline">🗑 Saat disimpan, data ' + rep.join(" dan ") + " akan dihapus seluruhnya dan diganti dengan file baru (bukan ditambahkan).</p>";
     h += '<div class="row" style="justify-content:flex-start;margin:12px 0 0"><button class="btn primary" type="button" id="pv-save">Simpan ke dashboard</button><button class="btn" type="button" id="pv-cancel">Batal</button><span class="sub" id="pv-st"></span></div>';
@@ -777,13 +833,13 @@ function packDocs(x) { var tag = "t" + Date.now().toString(36), docs = [], n = M
   docs.push({coll: x.kind, id: "meta", data: {fmt: x.fmt || 0, batches: x.batches || null, tag: tag, n: n, date: x.date, at: x.at, store: x.store || "", file: x.file, upAt: x.upAt, dict: x.dict, count: x.rows.length, from: x.from || "", months: x.months || null, lines: x.lines || 0}});
   return {tag: tag, docs: docs}; }
 function savePend() {
-  var P = ST.pend, b = $("pv-save"), st = $("pv-st"); if (!P || (!P.stock && !P.repl && !P.abcd && !P.plano && !P.sales)) return;
+  var P = ST.pend, b = $("pv-save"), st = $("pv-st"); if (!P || (!P.stock && !P.repl && !P.abcd && !P.plano && !P.sales && !P.brk)) return;
   if (ONLINE && !PIN) { askPin("PIN diperlukan untuk menyimpan data.", savePend); return; }
-  var now = new Date().toISOString(), kinds = ["stock", "repl", "abcd", "plano", "sales"].filter(function (k) { return P[k]; });
+  var now = new Date().toISOString(), kinds = ["stock", "repl", "abcd", "plano", "sales", "brk"].filter(function (k) { return P[k]; });
   kinds.forEach(function (k) { P[k].upAt = now; });
-  var oS = STK, oR = RPL, oA = ABC, oP = PLN, oL = SAL; if (P.stock) STK = P.stock; if (P.repl) RPL = P.repl; if (P.abcd) ABC = P.abcd; if (P.plano) PLN = P.plano; if (P.sales) { P.sales = mergeSales(oL, P.sales); SAL = P.sales; } build(); var H = summary();
+  var oS = STK, oR = RPL, oA = ABC, oP = PLN, oL = SAL, oB = BRK; if (P.brk) { P.brk = mergeBrk(oB, P.brk); BRK = P.brk; } if (P.stock) STK = P.stock; if (P.repl) RPL = P.repl; if (P.abcd) ABC = P.abcd; if (P.plano) PLN = P.plano; if (P.sales) { P.sales = mergeSales(oL, P.sales); SAL = P.sales; } build(); var H = summary();
   if (!ONLINE) { HIST[H.date] = H; ST.pend = null; localPut(); render(); msg("✓ Data tersimpan di browser ini (versi lokal).", "ok"); return; }
-  STK = oS; RPL = oR; ABC = oA; PLN = oP; SAL = oL; build();
+  STK = oS; RPL = oR; ABC = oA; PLN = oP; SAL = oL; BRK = oB; build();
   b.disabled = true; st.textContent = "Menyimpan…";
   var jobs = [];
   kinds.forEach(function (k) { var pk = packDocs(P[k]); pk.docs.forEach(function (d) { jobs.push(function () { return rpc("inv_put", {p_pin: PIN, p_docs: [d]}); }); }); jobs.push(function () { return rpc("inv_prune", {p_pin: PIN, p_coll: k, p_keep: pk.tag}); }); });
@@ -791,7 +847,7 @@ function savePend() {
   var done = 0;
   jobs.reduce(function (p, j) { return p.then(function () { return j().then(function () { done++; st.textContent = "Menyimpan… " + Math.round(done / jobs.length * 100) + "%"; }); }); }, Promise.resolve())
     .then(function () { return sync(true); })
-    .then(function () { ST.pend = null; render(); msg("✓ Tersimpan online (" + kinds.map(function (k) { return k === "stock" ? "Stock Qty and Value" : k === "repl" ? "Replenishment" : k === "plano" ? "Item Planogram" : k === "sales" ? "History Sales" : "ABCD Class"; }).join(" + ") + "). Semua komputer akan melihat data ini.", "ok"); })
+    .then(function () { ST.pend = null; render(); msg("✓ Tersimpan online (" + kinds.map(function (k) { return k === "stock" ? "Stock Qty and Value" : k === "repl" ? "Replenishment" : k === "plano" ? "Item Planogram" : k === "sales" ? "History Sales" : k === "brk" ? "Report Adjust Breakage" : "ABCD Class"; }).join(" + ") + "). Semua komputer akan melihat data ini.", "ok"); })
     .catch(function (e) { b.disabled = false; st.textContent = ""; msg("✕ Gagal menyimpan: " + esc(e.message) + ". Data lama tetap dipakai, silakan coba lagi.", "err"); });
 }
 
@@ -852,13 +908,13 @@ function idb() { return new Promise(function (ok) { if (IDB) return ok(IDB); try
 function cacheGet() { return idb().then(function (db) { return new Promise(function (ok) { if (!db) return ok(null); try { var r = db.transaction("kv").objectStore("kv").get("docs"); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } }); }); }
 function cachePut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put(DOCS, "docs"); } catch (e) {} }); }
 function localGet() { return idb().then(function (db) { return new Promise(function (ok) { if (!db) return ok(null); try { var r = db.transaction("kv").objectStore("kv").get("local"); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } }); }); }
-function localPut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put({stock: STK, repl: RPL, abcd: ABC, plano: PLN, sales: SAL, hist: HIST}, "local"); } catch (e) {} }); }
+function localPut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put({stock: STK, repl: RPL, abcd: ABC, plano: PLN, sales: SAL, brk: BRK, ul: UL, hist: HIST}, "local"); } catch (e) {} }); }
 function localDel() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").delete("local"); } catch (e) {} }); }
 function assemble() {
   var mk = function (k) { var m = DOCS[k + "|meta"]; if (!m) return null; m = m.data; var rows = [];
     for (var i = 0; i < m.n; i++) { var c = DOCS[k + "|" + m.tag + "-" + i]; if (!c) return null; rows = rows.concat(c.data.rows); }
     return {kind: k, date: m.date, at: m.at, store: m.store, file: m.file, upAt: m.upAt, dict: m.dict, rows: rows, from: m.from, months: m.months, lines: m.lines, fmt: m.fmt, batches: m.batches}; };
-  STK = mk("stock"); RPL = mk("repl"); ABC = mk("abcd"); PLN = mk("plano"); SAL = mk("sales"); HIST = {};
+  STK = mk("stock"); RPL = mk("repl"); ABC = mk("abcd"); PLN = mk("plano"); SAL = mk("sales"); BRK = mk("brk"); UL = DOCS["ul|list"] && DOCS["ul|list"].data && DOCS["ul|list"].data.rows || []; HIST = {};
   Object.keys(DOCS).forEach(function (k) { if (k.indexOf("hist|") === 0) HIST[DOCS[k].data.date || k.slice(5)] = DOCS[k].data; });
   build();
 }
@@ -927,6 +983,208 @@ function capture(b, cardId, mod, suffix) {
   }, function () { b.disabled = false; msg("Pembuat gambar tidak bisa dimuat (perlu internet).", "err"); });
 }
 
+/* ===== Shrinkage: Known Loss (Breakage, dari Report Adjust Breakage WMS) + Unknown Loss (kehilangan, input manual) ===== */
+var BRK = null, UL = [];
+function rpF(v) { if (v == null || isNaN(v)) return "—"; return (v < 0 ? "-Rp " : "Rp ") + nf.format(Math.round(Math.abs(v))); }
+var upRm = function (v) { return str(v).replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").toUpperCase(); };
+function parseBrk(rows, hi) {
+  var c = colMap(rows[hi]), D = dictOf(), out = [], top = topText(rows, hi), lo = 1e9, hiD = -1e9;
+  var g = function (r, k) { var i = c[k]; return i == null ? "" : r[i]; };
+  var dk = function (v) { if (v instanceof Date) { var t = new Date(v.getTime() + 432e5); return dayN(t.getFullYear() + "-" + p2(t.getMonth() + 1) + "-" + p2(t.getDate())); } if (typeof v === "number") return Math.floor(v) - 36526; var s2 = String(v || ""), a = /(\d{4})-(\d{2})-(\d{2})/.exec(s2); if (a) return dayN(a[0]); var b = dateIn(s2); return b ? dayN(b) : null; };
+  for (var i = hi + 1; i < rows.length; i++) { var r = rows[i] || [], no = str(g(r, "item code")); if (!no) continue; var d = dk(g(r, "date")); if (d == null || isNaN(d)) continue; if (d < lo) lo = d; if (d > hiD) hiD = d;
+    out.push([d, str(g(r, "adjustment id")), D.i(upRm(g(r, "category name")) || "(kosong)"), D.i(upRm(g(r, "master brand")) || "(kosong)"), no, str(g(r, "item name")), num(g(r, "qty available")), num(g(r, "adjusted qty")), num(g(r, "final qty adjust")), D.i(upRm(g(r, "uom"))), num(g(r, "unit cost")), Math.round(num(g(r, "total value breakage")) * 100) / 100,
+      D.i(upRm(g(r, "reason adjust")) || "(kosong)"), D.i(upRm(g(r, "remark")) || "(kosong)"), D.i(str(g(r, "adjust by")).toLowerCase().replace(/@.*$/, "") || "(kosong)"), D.i(upRm(g(r, "external number")))]); }
+  var pd = /start date\s*:\s*(\d{1,2}\s+\w+\s+\d{4})\s*to\s*end date\s*:\s*(\d{1,2}\s+\w+\s+\d{4})/i.exec(top), dr = /data report\s*:\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s+([\d:]+\s*[AP]?M?)/i.exec(top);
+  var from = pd ? dateIn(pd[1]) : out.length ? dayISO(lo) : "", to = pd ? dateIn(pd[2]) : out.length ? dayISO(hiD) : "";
+  return {kind: "brk", from: from, date: to, at: dr ? dateIn(dr[1]) + " " + timeIn(dr[2]) : "", dict: D.arr, rows: out};
+}
+/* gabung: data lama tetap, tanggal dalam rentang file baru (Start Date – End Date) diganti isi file baru */
+function mergeBrk(o, n) {
+  if (!o) { n.batches = [{from: n.from, to: n.date, file: n.file, lines: n.rows.length, upAt: n.upAt}]; return n; }
+  var f0 = dayN(n.from), t0 = dayN(n.date), D = dictOf(), rows = [];
+  var put = function (src, r) { var d = src.dict, x = r.slice(); [2, 3, 9, 12, 13, 14, 15].forEach(function (k) { x[k] = D.i(d[r[k]]); }); rows.push(x); };
+  o.rows.forEach(function (r) { if (r[0] < f0 || r[0] > t0) put(o, r); }); n.rows.forEach(function (r) { put(n, r); });
+  rows.sort(function (a, b) { return a[0] - b[0]; });
+  var ob = o.batches || [{from: o.from, to: o.date, file: o.file, lines: o.rows.length, upAt: o.upAt}];
+  var batches = ob.filter(function (b) { return !(dayN(b.from) >= f0 && dayN(b.to) <= t0); }).concat([{from: n.from, to: n.date, file: n.file, lines: n.rows.length, upAt: n.upAt}]).sort(function (a, b) { return a.from < b.from ? -1 : 1; });
+  return {kind: "brk", from: o.from < n.from ? o.from : n.from, date: o.date > n.date ? o.date : n.date, at: n.at, file: n.file, upAt: n.upAt, dict: D.arr, rows: rows, batches: batches};
+}
+/* baris breakage siap pakai: loss = nilai kerugian (positif = rugi) */
+function brkRows() { if (!BRK) return []; var d = BRK.dict;
+  return BRK.rows.map(function (r) { var iso = dayISO(r[0]); return {d: iso, mo: iso.slice(0, 7), id: r[1], cat: d[r[2]], mb: d[r[3]], no: r[4], nm: r[5], qa: r[6], qadj: r[7], q: -r[8], u: d[r[9]], uc: r[10], loss: -r[11], rs: d[r[12]], rk: d[r[13]], by: d[r[14]], ext: d[r[15]]}; }); }
+var BRKR = null; function BR() { if (!BRKR) BRKR = brkRows(); return BRKR; }
+function newSH() { return {mo: [], cat: [], rs: [], mb: [], typ: "all", q: "", all: false, mt: "known"}; }
+ST.sh = newSH();
+function moLab(m) { return BL3[+m.slice(5) - 1] + " " + m.slice(2, 4); }
+function moLong(m) { return BLN[+m.slice(5) - 1] + " " + m.slice(0, 4); }
+function salesByMonth() { var o = {}; if (!SAL) return o; var S2 = salesV2(SAL); S2.rows.forEach(function (r) { r[6].forEach(function (e) { var m = dayISO(e[0]).slice(0, 7); o[m] = (o[m] || 0) + e[2]; }); }); return o; }
+function ulMonths() { var m = {}; UL.forEach(function (u) { if (u.mo) m[u.mo] = 1; }); return m; }
+
+function renderShr() {
+  var f = ST.sh, B = BR(), mAll = {}; B.forEach(function (x) { mAll[x.mo] = 1; }); Object.keys(ulMonths()).forEach(function (m) { mAll[m] = 1; });
+  var MO = Object.keys(mAll).sort(), selM = f.mo.filter(function (m) { return MO.indexOf(m) >= 0; }), M = selM.length ? selM.sort() : MO;
+  var inF = function (x) { return M.indexOf(x.mo) >= 0 && inA(f.cat, x.cat || "(kosong)"); };
+  var K = B.filter(function (x) { return inF(x) && inA(f.rs, x.rs) && inA(f.mb, x.mb) && (!f.q || (x.no + " " + x.nm + " " + x.rk + " " + x.id).toLowerCase().indexOf(f.q.toLowerCase()) >= 0); });
+  var U = UL.filter(function (x) { return inF(x) && !f.rs.length && !f.mb.length; });
+  var useK = f.typ !== "unknown", useU = f.typ !== "known";
+  var kv = sumBy(K, function (x) { return x.loss; }), uv = sumBy(U, function (x) { return x.v; }), tv = (useK ? kv : 0) + (useU ? uv : 0);
+  var SM = salesByMonth(), sv = sumBy(M, function (m) { return SM[m] || 0; });
+  var byMo = function (L, fv) { var o = {}; L.forEach(function (x) { o[x.mo] = (o[x.mo] || 0) + fv(x); }); return o; };
+  var KM = byMo(K, function (x) { return x.loss; }), UM = byMo(U, function (x) { return x.v; }), TM = {}; M.forEach(function (m) { TM[m] = (useK ? KM[m] || 0 : 0) + (useU ? UM[m] || 0 : 0); });
+  var mx = M.slice().sort(function (a, b) { return TM[b] - TM[a]; })[0];
+  var catO = opts(B.concat(UL.map(function (u) { return {cat: u.cat || "(kosong)"}; })), "cat"), rsO = opts(B, "rs"), mbO = opts(B, "mb"), moO = MO.slice().reverse().map(function (m) { return [m, moLong(m)]; });
+  var act = f.mo.length || f.cat.length || f.rs.length || f.mb.length || f.q;
+  var h = '<div class="fbar nocap">' + msel("sh.mo", "Bulan", moO, selM, "Semua bulan") + msel("sh.cat", "Category", catO, f.cat) + msel("sh.rs", "Reason Adjust", rsO, f.rs) + msel("sh.mb", "Master Brand", mbO, f.mb)
+    + '<span class="seg" role="group" aria-label="Jenis shrinkage"><button type="button" data-shk="all" aria-pressed="' + (f.typ === "all") + '">Semua</button><button type="button" data-shk="known" aria-pressed="' + (f.typ === "known") + '">Known Loss</button><button type="button" data-shk="unknown" aria-pressed="' + (f.typ === "unknown") + '">Unknown Loss</button></span>'
+    + (act ? '<button class="btn" type="button" id="sh-clr">Reset filter</button>' : "") + '<span class="sub">' + (M.length ? "Periode " + moLong(M[0]) + (M.length > 1 ? " – " + moLong(M[M.length - 1]) : "") : "Belum ada data") + ". Filter Reason dan Master Brand hanya untuk Known Loss.</span></div>";
+  if (!B.length && !UL.length) { $("p-shr").innerHTML = h + '<div class="card empty">Belum ada data Shrinkage. Upload <b>Report Adjust Breakage WMS</b> di tab <b>Data &amp; Upload</b>, dan isi Unknown Loss di kartu paling bawah tab ini.</div>' + ulCard(); return; }
+  var desc = [f.cat.length ? (f.cat.length > 3 ? f.cat.length + " category" : f.cat.join(", ")) : "", f.rs.length ? "Reason " + f.rs.join(", ") : "", f.mb.length ? "Brand " + (f.mb.length > 3 ? f.mb.length + " dipilih" : f.mb.join(", ")) : ""].filter(Boolean).join(" · ");
+  var lossT = function (v) { return '<span' + (v < 0 ? ' style="color:var(--good)"' : "") + ">" + nf.format(Math.round(v)) + "</span>"; };
+  var kq = sumBy(K, function (x) { return x.q; });
+  h += '<div class="kpis">' + kpi("Total Shrinkage", rpF(tv), (f.typ === "all" ? "Known + Unknown Loss · " : f.typ === "known" ? "hanya Known Loss · " : "hanya Unknown Loss · ") + M.length + " bulan", "hero")
+    + kpi("Known Loss (Breakage)", '<span class="neg">' + rpF(kv) + "</span>", n0(K.length) + " baris adjust · " + n0(kq) + " qty · " + n0(cnt(Object.keys(K.reduce(function (o, x) { o[x.id] = 1; return o; }, {})), function () { return 1; })) + " dokumen")
+    + kpi("Unknown Loss (Kehilangan)", '<span style="color:var(--warn)">' + rpF(uv) + "</span>", n0(U.length) + " catatan · input manual")
+    + kpi("Rata-rata per bulan", rpF(tv / Math.max(1, M.length)), "dari " + M.length + " bulan")
+    + kpi("Bulan tertinggi", mx ? esc(moLab(mx)) : "—", mx ? rpF(TM[mx]) + " shrinkage" : "")
+    + (SAL ? kpi("Shrinkage ÷ Sales", sv ? nf2.format(tv / sv * 100) + "%" : "—", "Sales bulan yang sama " + rpF(sv) + " (History Sales)") : "") + "</div>";
+
+  // 1. Tren per bulan (stacked Known + Unknown)
+  var bw = 640, bh = 150, NM = M.length || 1, slot = bw / NM, mxV = Math.max.apply(null, M.map(function (m) { return Math.max(0, useK ? KM[m] || 0 : 0) + Math.max(0, useU ? UM[m] || 0 : 0); }).concat([1]));
+  var chart = '<svg viewBox="0 0 ' + bw + " " + (bh + 34) + '" role="img" aria-label="Shrinkage per bulan" style="width:100%;max-width:820px;height:auto;display:block;margin:4px 0 6px">'
+    + M.map(function (m, i) { var a = Math.max(0, useK ? KM[m] || 0 : 0), b = Math.max(0, useU ? UM[m] || 0 : 0), ha = a / mxV * bh, hb = b / mxV * bh, xx = i * slot + slot * 0.2, w = slot * 0.6, y0 = bh + 16;
+      return '<g data-tip="<b>' + esc(moLong(m)) + "</b>Known Loss Rp " + nf.format(Math.round(KM[m] || 0)) + "<br>Unknown Loss Rp " + nf.format(Math.round(UM[m] || 0)) + (SM[m] ? "<br>% Sales " + nf2.format(TM[m] / SM[m] * 100) + "%" : "") + '">'
+        + (ha ? '<rect x="' + xx.toFixed(1) + '" y="' + (y0 - ha).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + ha.toFixed(1) + '" rx="3" fill="var(--accent)"/>' : "")
+        + (hb ? '<rect x="' + xx.toFixed(1) + '" y="' + (y0 - ha - hb - (ha ? 2 : 0)).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hb.toFixed(1) + '" rx="3" fill="var(--warn)"/>' : "")
+        + '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (y0 - ha - hb - 6).toFixed(1) + '" text-anchor="middle" font-size="9" fill="var(--ink2)">' + (TM[m] ? nf.format(Math.round(TM[m])) : "") + "</text>"
+        + '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (bh + 32) + '" text-anchor="middle" font-size="11" fill="var(--mut)">' + esc(moLab(m)) + "</text></g>"; }).join("") + "</svg>";
+  var cell = function (v) { return "<td>" + (v ? lossT(v) : '<span class="mut">·</span>') + "</td>"; };
+  h += '<div class="card" id="card-shm"><div class="cardh"><div><h2>Shrinkage per bulan' + (desc ? " · " + esc(desc) : "") + '</h2><p class="note">Nilai dalam Rupiah. Known Loss = nilai Report Adjust Breakage WMS (Total Value Breakage, dibalik jadi positif = rugi). Unknown Loss = input manual. ' + (SAL ? "% Sales = Shrinkage ÷ Amount Exclude Tax History Sales bulan yang sama." : "Upload History Sales untuk melihat % terhadap Sales.") + '</p></div>' + capBtn("card-shm") + "</div>"
+    + '<div class="legend">' + (useK ? '<span><i style="background:var(--accent)"></i>Known Loss (Breakage)</span>' : "") + (useU ? '<span><i style="background:var(--warn)"></i>Unknown Loss (Kehilangan)</span>' : "") + "</div>" + chart
+    + '<div class="tw"><table><thead><tr><th class="l">Jenis</th>' + M.map(function (m) { return "<th>" + esc(moLab(m)) + "</th>"; }).join("") + '<th class="gs">Total</th></tr></thead><tbody>'
+    + (useK ? '<tr><td class="l">Known Loss (Breakage)</td>' + M.map(function (m) { return cell(KM[m]); }).join("") + '<td class="gs"><b>' + lossT(kv) + "</b></td></tr>" : "")
+    + (useU ? '<tr><td class="l">Unknown Loss (Kehilangan)</td>' + M.map(function (m) { return cell(UM[m]); }).join("") + '<td class="gs"><b>' + lossT(uv) + "</b></td></tr>" : "")
+    + (SAL ? '<tr><td class="l mut">Sales (Amount Excl Tax)</td>' + M.map(function (m) { return '<td class="mut">' + (SM[m] ? rpF(SM[m]) : "·") + "</td>"; }).join("") + '<td class="gs mut">' + rpF(sv) + "</td></tr>" : "")
+    + '</tbody><tfoot><tr><td class="l">Total Shrinkage</td>' + M.map(function (m) { return cell(TM[m]); }).join("") + '<td class="gs">' + lossT(tv) + "</td></tr>"
+    + (SAL ? '<tr><td class="l">% terhadap Sales</td>' + M.map(function (m) { return "<td>" + (SM[m] ? nf2.format(TM[m] / SM[m] * 100) + "%" : "·") + "</td>"; }).join("") + '<td class="gs">' + (sv ? nf2.format(tv / sv * 100) + "%" : "·") + "</td></tr>" : "") + "</tfoot></table></div></div>";
+
+  // 2. Per Category per bulan
+  var CK = grpBy(K, "cat"), CU = grpBy(U.map(function (u) { return {cat: u.cat || "(kosong)", mo: u.mo, v: u.v}; }), "cat"), cats = Object.keys(Object.assign({}, useK ? CK : {}, useU ? CU : {})).sort();
+  var cv = function (c, m) { return (useK ? sumBy((CK[c] || []).filter(function (x) { return !m || x.mo === m; }), function (x) { return x.loss; }) : 0) + (useU ? sumBy((CU[c] || []).filter(function (x) { return !m || x.mo === m; }), function (x) { return x.v; }) : 0); };
+  cats.sort(function (a, b) { return cv(b) - cv(a); });
+  h += '<div class="card" id="card-shc"><div class="cardh"><div><h2>Shrinkage per Category per bulan' + (f.typ === "known" ? " · Known Loss" : f.typ === "unknown" ? " · Unknown Loss" : "") + (desc ? " · " + esc(desc) : "") + '</h2><p class="note">Nilai kerugian dalam Rupiah per category, urut dari total terbesar. Cont. = porsi category dari total shrinkage periode.</p></div>' + capBtn("card-shc") + "</div>"
+    + '<div class="tw"><table><thead><tr><th class="l">Category</th>' + M.map(function (m) { return "<th>" + esc(moLab(m)) + "</th>"; }).join("") + '<th class="gs">Total</th><th>Cont.</th>' + (useK ? "<th>Qty breakage</th>" : "") + "</tr></thead><tbody>"
+    + (cats.map(function (c) { var t = cv(c); return '<tr><td class="l">' + esc(c) + "</td>" + M.map(function (m) { return cell(cv(c, m)); }).join("") + '<td class="gs"><b>' + lossT(t) + "</b></td><td>" + pc(t, tv) + "</td>" + (useK ? "<td>" + n0(sumBy(CK[c] || [], function (x) { return x.q; })) + "</td>" : "") + "</tr>"; }).join("") || '<tr><td class="l mut" colspan="' + (M.length + 4) + '">Tidak ada data.</td></tr>')
+    + '</tbody><tfoot><tr><td class="l">10005 - PCN</td>' + M.map(function (m) { return cell(TM[m]); }).join("") + '<td class="gs">' + lossT(tv) + "</td><td>100%</td>" + (useK ? "<td>" + n0(kq) + "</td>" : "") + "</tr></tfoot></table></div></div>";
+
+  if (K.length) {
+    // 3. Reason Adjust terbanyak + Remark
+    var GR = grpBy(K, "rs"), rss = Object.keys(GR).sort(function (a, b) { return GR[b].length - GR[a].length || sumBy(GR[b], function (x) { return x.loss; }) - sumBy(GR[a], function (x) { return x.loss; }); });
+    h += '<div class="card" id="card-shr"><div class="cardh"><div><h2>Reason Adjust terbanyak · Known Loss' + (desc ? " · " + esc(desc) : "") + '</h2><p class="note">Kode Reason Adjust, urut dari jumlah baris adjust terbanyak. Klik kode untuk menyaring semua kartu.</p></div>' + capBtn("card-shr") + "</div>"
+      + '<div class="tw"><table><thead><tr><th class="l">Kode Reason Adjust</th><th>Baris</th><th>% Baris</th><th>Qty</th><th>Nilai</th><th>% Nilai</th><th class="l">Category terbanyak</th></tr></thead><tbody>'
+      + rss.map(function (r) { var L = GR[r], v = sumBy(L, function (x) { return x.loss; }), GC = grpBy(L, "cat"), tc = Object.keys(GC).sort(function (a, b) { return GC[b].length - GC[a].length; })[0];
+        return '<tr><td class="l"><button class="n" type="button" data-shrs="' + esc(r) + '"><b>' + esc(r) + "</b></button></td><td><b>" + n0(L.length) + "</b></td><td>" + pc(L.length, K.length) + "</td><td>" + n0(sumBy(L, function (x) { return x.q; })) + "</td><td><b>" + lossT(v) + "</b></td><td>" + pc(v, kv) + '</td><td class="l">' + esc(tc) + " (" + n0(GC[tc].length) + ")</td></tr>"
+; }).join("")
+      + '</tbody><tfoot><tr><td class="l">Total</td><td>' + n0(K.length) + "</td><td>100%</td><td>" + n0(kq) + "</td><td>" + lossT(kv) + '</td><td>100%</td><td class="l"></td></tr></tfoot></table></div></div>';
+
+    // 4. Top item & brand & user
+    var GI = grpBy(K, "no"), ti = Object.keys(GI).sort(function (a, b) { return sumBy(GI[b], function (x) { return x.loss; }) - sumBy(GI[a], function (x) { return x.loss; }); }).slice(0, 10);
+    var GB = grpBy(K, "mb"), tb = Object.keys(GB).sort(function (a, b) { return sumBy(GB[b], function (x) { return x.loss; }) - sumBy(GB[a], function (x) { return x.loss; }); }).slice(0, 10);
+    var GU = grpBy(K, "by"), tu = Object.keys(GU).sort(function (a, b) { return GU[b].length - GU[a].length; });
+    var GX = grpBy(K, "no"), rep = Object.keys(GX).filter(function (k) { var d = {}; GX[k].forEach(function (x) { d[x.mo] = 1; }); return Object.keys(d).length >= 2; });
+    h += '<div class="grid2" style="margin-bottom:14px"><div class="card" id="card-shi"><div class="cardh"><div><h2>Top 10 item Known Loss</h2><p class="note">Item dengan nilai breakage terbesar. Kali = berapa kali item di-adjust breakage; ' + n0(rep.length) + " item kena breakage di 2 bulan atau lebih.</p></div>" + capBtn("card-shi") + "</div>"
+      + '<div class="tw"><table class="mini"><thead><tr><th class="l">#</th><th class="l">Item</th><th>Kali</th><th>Qty</th><th>Nilai</th></tr></thead><tbody>'
+      + ti.map(function (k, i) { var L = GI[k], x0 = L[0]; return '<tr><td class="l rank">' + (i + 1) + '</td><td class="nm"><b>' + esc(k) + "</b> · " + esc(x0.nm) + '<div class="sub">' + esc(x0.cat) + " · " + esc(x0.mb) + " · terakhir " + dl(L[L.length - 1].d) + "</div></td><td>" + n0(L.length) + "</td><td>" + n0(sumBy(L, function (x) { return x.q; })) + " " + esc(x0.u) + "</td><td>" + lossT(sumBy(L, function (x) { return x.loss; })) + "</td></tr>"; }).join("") + "</tbody></table></div></div>"
+      + '<div class="card" id="card-shb"><div class="cardh"><div><h2>Top 10 Master Brand Known Loss</h2><p class="note">Master Brand dengan nilai breakage terbesar. Cont. = porsi dari total Known Loss.</p></div>' + capBtn("card-shb") + "</div>"
+      + '<div class="tw"><table class="mini"><thead><tr><th class="l">#</th><th class="l">Master Brand</th><th>Baris</th><th>Qty</th><th>Nilai</th><th>Cont.</th></tr></thead><tbody>'
+      + tb.map(function (k, i) { var L = GB[k], v = sumBy(L, function (x) { return x.loss; }); return '<tr><td class="l rank">' + (i + 1) + '</td><td class="l"><button class="n" type="button" data-shmb="' + esc(k) + '">' + esc(k) + "</button></td><td>" + n0(L.length) + "</td><td>" + n0(sumBy(L, function (x) { return x.q; })) + "</td><td>" + lossT(v) + "</td><td>" + pc(v, kv) + "</td></tr>"; }).join("") + "</tbody></table></div></div></div>";
+    h += '<div class="card" id="card-shu"><div class="cardh"><div><h2>Adjust breakage per user</h2><p class="note">Siapa yang melakukan adjust breakage (kolom Adjust By, alamat email disamakan dengan username). Dokumen = jumlah Adjustment Id.</p></div>' + capBtn("card-shu") + "</div>"
+      + '<div class="tw"><table class="mini"><thead><tr><th class="l">Adjust By</th><th>Dokumen</th><th>Baris</th><th>Qty</th><th>Nilai</th><th class="l">Terakhir</th></tr></thead><tbody>'
+      + tu.map(function (k) { var L = GU[k], dc = {}; L.forEach(function (x) { dc[x.id] = 1; }); return '<tr><td class="l">' + esc(k) + "</td><td>" + n0(Object.keys(dc).length) + "</td><td>" + n0(L.length) + "</td><td>" + n0(sumBy(L, function (x) { return x.q; })) + "</td><td>" + lossT(sumBy(L, function (x) { return x.loss; })) + '</td><td class="l">' + dl(L[L.length - 1].d) + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
+
+    // 5. Detail baris breakage
+    var DL = K.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.loss - a.loss; }); ST.shRows = DL; var lim = f.all ? DL.length : 200;
+    h += '<div class="card" id="card-shd"><div class="cardh"><div><h2>Detail Known Loss (Report Adjust Breakage WMS)' + (desc ? " · " + esc(desc) : "") + '</h2><p class="note">' + n0(DL.length) + " baris · nilai " + rpF(kv) + ' · urut tanggal terbaru.</p></div><span class="nocap" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="sh-xl">Download Excel</button>' + capBtn("card-shd") + "</span></div>"
+      + '<div class="fbar nocap" style="padding:0;border:0"><input type="search" id="sh-q" placeholder="Cari No Item, nama item, remark, Adjustment Id…" value="' + esc(f.q) + '"></div>'
+      + '<div class="tw"><table><thead><tr><th class="l">Tanggal</th><th class="l">Adjustment Id</th><th class="l">Category</th><th class="l">Master Brand</th><th class="l">Item Code</th><th class="l">Item Name</th><th>Qty</th><th class="l">UoM</th><th>Unit Cost</th><th>Nilai</th><th class="l">Reason</th><th class="l">Remark</th><th class="l">Adjust By</th></tr></thead><tbody>'
+      + (DL.slice(0, lim).map(function (x) { return '<tr><td class="l">' + dl(x.d) + '</td><td class="l">' + esc(x.id) + '</td><td class="wr">' + esc(x.cat) + '</td><td class="wr">' + esc(x.mb) + '</td><td class="l"><b>' + esc(x.no) + '</b></td><td class="nm">' + esc(x.nm) + "</td><td>" + n1(x.q) + '</td><td class="l">' + esc(x.u) + "</td><td>" + n0(x.uc) + "</td><td>" + lossT(x.loss) + '</td><td class="l">' + esc(x.rs) + '</td><td class="wr">' + esc(x.rk) + '</td><td class="l">' + esc(x.by) + "</td></tr>"; }).join("") || '<tr><td class="l mut" colspan="13">Tidak ada baris.</td></tr>')
+      + "</tbody></table></div>" + (DL.length > lim ? '<div class="row nocap" style="margin-top:8px"><span class="sub">Menampilkan ' + n0(lim) + " dari " + n0(DL.length) + ' baris (Download Excel berisi semua)</span><button class="btn" id="sh-all" type="button">Tampilkan semua</button></div>' : "") + "</div>";
+  }
+  $("p-shr").innerHTML = h + ulCard();
+}
+/* kartu input Unknown Loss */
+function ulCard() {
+  var cats = {}; ITEMS.concat(CITEMS).forEach(function (it) { if (it.cat && it.cat !== "(kosong)") cats[it.cat] = 1; }); BR().forEach(function (x) { cats[x.cat] = 1; });
+  var L = UL.slice().sort(function (a, b) { return a.mo < b.mo ? 1 : a.mo > b.mo ? -1 : b.v - a.v; }), lock = ONLINE && !PIN;
+  var t = new Date(), m0 = t.getFullYear() + "-" + p2(t.getMonth() + 1);
+  return '<div class="card" id="card-ul"><div class="cardh"><div><h2>Unknown Loss (Kehilangan) · input manual</h2><p class="note">Barang hilang yang tidak tercatat sebagai breakage, misalnya selisih hasil Stock Opname. Nilai diisi positif (Rp kerugian). Bisa satu per satu atau lewat template Excel. ' + (ONLINE ? "Menyimpan dan menghapus perlu PIN edit." : "") + "</p></div>" + capBtn("card-ul") + "</div>"
+    + (lock ? '<div class="lockmsg nocap" style="margin-bottom:10px">🔒 Input Unknown Loss perlu PIN edit. <button class="btn primary" type="button" id="ul-pin">Masukkan PIN</button></div>' : "")
+    + '<div class="fbar nocap"' + (lock ? " hidden" : "") + '><label class="sub" style="display:flex;flex-direction:column;gap:2px">Bulan<input type="month" id="ul-mo" value="' + m0 + '"></label>'
+    + '<label class="sub" style="display:flex;flex-direction:column;gap:2px">Category<input type="search" id="ul-cat" list="ul-cats" placeholder="Category"></label><datalist id="ul-cats">' + Object.keys(cats).sort().map(function (c) { return '<option value="' + esc(c) + '">'; }).join("") + "</datalist>"
+    + '<label class="sub" style="display:flex;flex-direction:column;gap:2px">No Item (opsional)<input type="search" id="ul-no" placeholder="No Item" style="width:130px"></label>'
+    + '<label class="sub" style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:180px">Nama item / keterangan barang<input type="search" id="ul-nm" placeholder="Nama item"></label>'
+    + '<label class="sub" style="display:flex;flex-direction:column;gap:2px">Qty<input type="number" id="ul-q" step="any" style="width:80px"></label>'
+    + '<label class="sub" style="display:flex;flex-direction:column;gap:2px">Nilai (Rp)<input type="number" id="ul-v" step="any" style="width:130px"></label>'
+    + '<label class="sub" style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:180px">Remark<input type="search" id="ul-rk" placeholder="mis. selisih SO, hilang di area display"></label>'
+    + '<button class="btn primary" type="button" id="ul-add">+ Tambah</button></div>'
+    + '<div class="row nocap" style="justify-content:flex-start"' + (lock ? " hidden" : "") + '><button class="btn" type="button" id="ul-tpl">Download template</button><button class="btn" type="button" id="ul-up">Upload template</button><input type="file" id="ul-file" accept=".xlsx,.xls" hidden><span class="sub" id="ul-st"></span></div>'
+    + '<div class="tw"><table><thead><tr><th class="l">Bulan</th><th class="l">Category</th><th class="l">No Item</th><th class="l">Nama item</th><th>Qty</th><th>Nilai</th><th class="l">Remark</th><th class="l">Diinput</th><th class="nocap"></th></tr></thead><tbody>'
+    + (L.map(function (u) { return '<tr><td class="l">' + esc(moLong(u.mo)) + '</td><td class="wr">' + esc(u.cat || "") + '</td><td class="l">' + esc(u.no || "") + '</td><td class="nm">' + esc(u.nm || "") + "</td><td>" + (u.q ? n1(u.q) : '<span class="mut">·</span>') + "</td><td>" + rpF(u.v) + '</td><td class="wr">' + esc(u.rk || "") + '</td><td class="l sub">' + (u.at ? new Date(u.at).toLocaleDateString("id-ID", {day: "numeric", month: "short", year: "numeric"}) : "") + '</td><td class="nocap">' + (lock ? "" : '<button class="btn danger" type="button" style="padding:3px 8px;font-size:12px" data-uldel="' + esc(u.id) + '">Hapus</button>') + "</td></tr>"; }).join("") || '<tr><td class="l mut" colspan="9">Belum ada Unknown Loss.</td></tr>')
+    + '</tbody><tfoot><tr><td class="l" colspan="4">Total</td><td>' + n1(sumBy(L, function (u) { return u.q || 0; })) + "</td><td>" + rpF(sumBy(L, function (u) { return u.v; })) + '</td><td colspan="3"></td></tr></tfoot></table></div></div>';
+}
+function ulSave(rows, okMsg) {
+  if (ONLINE && !PIN) { askPin("PIN diperlukan untuk menyimpan Unknown Loss.", function () { ulSave(rows, okMsg); }); return Promise.resolve(); }
+  var old = UL; UL = rows;
+  if (!ONLINE) { localPut(); render(); msg(okMsg, "ok"); return Promise.resolve(); }
+  return rpc("inv_put", {p_pin: PIN, p_docs: [{coll: "ul", id: "list", data: {rows: rows, upAt: new Date().toISOString()}}]}).then(function () { return sync(true); }).then(function () { render(); msg(okMsg, "ok"); })
+    .catch(function (e) { UL = old; render(); msg("✕ Gagal menyimpan Unknown Loss: " + esc(e.message), "err"); });
+}
+function ulId() { return "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function ulAdd() {
+  var mo = $("ul-mo").value, v = num($("ul-v").value), nm = $("ul-nm").value.trim(), cat = upRm($("ul-cat").value);
+  if (!/^\d{4}-\d{2}$/.test(mo)) { msg("Isi Bulan Unknown Loss.", "err"); return; } if (!(v > 0)) { msg("Isi Nilai (Rp) Unknown Loss lebih dari 0.", "err"); return; } if (!cat) { msg("Isi Category Unknown Loss.", "err"); return; }
+  var r = {id: ulId(), mo: mo, cat: cat, no: $("ul-no").value.trim(), nm: nm, q: num($("ul-q").value), v: v, rk: $("ul-rk").value.trim(), at: new Date().toISOString()};
+  ulSave(UL.concat([r]), "✓ Unknown Loss " + moLong(mo) + " " + rpF(v) + " ditambahkan.");
+}
+function ulTpl() { xlsxOut([["Bulan (yyyy-mm)", "Category", "No Item", "Nama Item", "Qty", "Nilai Unknown Loss (Rp)", "Remark"], [todayISO().slice(0, 7), "FLOORING AND WALL", "0100032681", "CONTOH NAMA ITEM", 2, 150000, "Selisih hasil Stock Opname"]], "Unknown Loss", "Template_Unknown_Loss.xlsx", [16, 24, 14, 40, 8, 22, 36]); }
+function ulUpload(file) {
+  var rd = new FileReader(); rd.onload = function () {
+    try { var wb = XLSX.read(rd.result, {type: "array", cellDates: true}), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true, defval: ""}), hi = findHead(rows, ["category", "nilai unknown loss (rp)"]);
+      if (hi < 0) throw new Error("kolom Category dan Nilai Unknown Loss (Rp) tidak ditemukan. Pakai Download template.");
+      var c = colMap(rows[hi]), g = function (r, k) { var i = c[k]; return i == null ? "" : r[i]; }, bk = Object.keys(c).filter(function (k) { return /^bulan/.test(k); })[0], add = [], bad = 0;
+      for (var i = hi + 1; i < rows.length; i++) { var r = rows[i] || [], mv = bk ? r[c[bk]] : "", mo = mv instanceof Date ? mv.getFullYear() + "-" + p2(mv.getMonth() + 1) : (/(\d{4})[-\/](\d{1,2})/.exec(String(mv)) || []).slice(1).map(function (x, j) { return j ? p2(+x) : x; }).join("-");
+        var v = num(g(r, "nilai unknown loss (rp)")), cat = upRm(g(r, "category")); if (!cat && !v) continue;
+        if (!/^\d{4}-\d{2}$/.test(mo) || !(v > 0) || !cat) { bad++; continue; }
+        add.push({id: ulId() + i, mo: mo, cat: cat, no: str(g(r, "no item")), nm: str(g(r, "nama item")), q: num(g(r, "qty")), v: v, rk: str(g(r, "remark")), at: new Date().toISOString()}); }
+      if (!add.length) throw new Error("tidak ada baris valid" + (bad ? " (" + bad + " baris kosong Bulan/Category/Nilai)" : ""));
+      ulSave(UL.concat(add), "✓ " + n0(add.length) + " baris Unknown Loss ditambahkan, total " + rpF(sumBy(add, function (u) { return u.v; })) + (bad ? ". " + bad + " baris dilewati karena Bulan/Category/Nilai tidak lengkap." : "."));
+    } catch (e) { msg("✕ " + esc(file.name) + ": " + esc(e.message), "err"); } };
+  rd.readAsArrayBuffer(file);
+}
+function shXL() { var L = ST.shRows || [], aoa = [["Tanggal", "Bulan", "Adjustment Id", "Category", "Master Brand", "Item Code", "Item Name", "Qty Breakage", "UoM", "Unit Cost", "Nilai Known Loss (Rp)", "Reason Adjust", "Remark", "Adjust By", "External Number"]];
+  L.forEach(function (x) { aoa.push([x.d, x.mo, x.id, x.cat, x.mb, x.no, x.nm, x.q, x.u, x.uc, Math.round(x.loss * 100) / 100, x.rs, x.rk, x.by, x.ext]); });
+  var U = UL.filter(function (u) { return !ST.sh.mo.length || ST.sh.mo.indexOf(u.mo) >= 0; });
+  var ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = aoa[0].map(function (h, i) { return {wch: i === 6 ? 45 : i === 12 ? 32 : 14}; }); ws["!autofilter"] = {ref: "A1:" + XLSX.utils.encode_col(aoa[0].length - 1) + "1"};
+  var u2 = [["Bulan", "Category", "No Item", "Nama Item", "Qty", "Nilai Unknown Loss (Rp)", "Remark"]]; U.forEach(function (u) { u2.push([u.mo, u.cat, u.no, u.nm, u.q, u.v, u.rk]); });
+  var ws2 = XLSX.utils.aoa_to_sheet(u2); ws2["!cols"] = [{wch: 10}, {wch: 24}, {wch: 14}, {wch: 40}, {wch: 8}, {wch: 22}, {wch: 36}];
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Known Loss"); XLSX.utils.book_append_sheet(wb, ws2, "Unknown Loss");
+  var dd = new Date(); saveBlob(XLSX.write(wb, {bookType: "xlsx", type: "array"}), "Shrinkage_PCN_" + todayISO() + "_" + p2(dd.getHours()) + p2(dd.getMinutes()) + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); }
+document.addEventListener("click", function (e) {
+  var k = e.target.closest && e.target.closest("[data-shk]"); if (k) { ST.sh.typ = k.getAttribute("data-shk"); render(); return; }
+  var rs = e.target.closest && e.target.closest("[data-shrs]"); if (rs) { ST.sh.rs = [rs.getAttribute("data-shrs")]; render(); return; }
+  var mb = e.target.closest && e.target.closest("[data-shmb]"); if (mb) { ST.sh.mb = [mb.getAttribute("data-shmb")]; render(); return; }
+  var ud = e.target.closest && e.target.closest("[data-uldel]"); if (ud) { if (!confirmTwice(ud, "Klik lagi")) return; var id = ud.getAttribute("data-uldel"); ulSave(UL.filter(function (u) { return u.id !== id; }), "Unknown Loss dihapus."); return; }
+  var id2 = e.target.id;
+  if (id2 === "sh-clr") { ST.sh = Object.assign(newSH(), {typ: ST.sh.typ}); render(); return; }
+  if (id2 === "sh-all") { ST.sh.all = true; render(); return; }
+  if (id2 === "sh-xl") { shXL(); return; }
+  if (id2 === "ul-add") { ulAdd(); return; }
+  if (id2 === "ul-pin") { askPin("PIN diperlukan untuk input Unknown Loss.", render); return; }
+  if (id2 === "ul-tpl") { ulTpl(); return; }
+  if (id2 === "ul-up") { $("ul-file").click(); return; }
+});
+document.addEventListener("change", function (e) { if (e.target.id === "ul-file") { var f = e.target.files[0]; e.target.value = ""; if (f) ulUpload(f); } });
+var shQt; document.addEventListener("input", function (e) { if (e.target.id === "sh-q") { ST.sh.q = e.target.value; ST.sh.all = false; clearTimeout(shQt); shQt = setTimeout(function () { var p = $("sh-q").selectionStart; render(); var x = $("sh-q"); if (x) { x.focus(); x.setSelectionRange(p, p); } }, 300); } });
+
 /* ===== event ===== */
 function confirmTwice(b, t) { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = b.dataset.orig; return true; } b.dataset.arm = 1; b.dataset.orig = b.textContent; b.textContent = t; setTimeout(function () { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = b.dataset.orig; } }, 4000); return false; }
 $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (!b) return; ST.tab = b.getAttribute("data-t"); MSO = ""; try { localStorage.setItem("inv_tab", ST.tab); } catch (x) {} render(); });
@@ -975,7 +1233,7 @@ document.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTra
 $("d-clear").addEventListener("click", function () {
   var me = this; if (ONLINE && !PIN) { askPin("PIN diperlukan untuk menghapus data."); return; }
   if (!confirmTwice(me, "Klik lagi untuk menghapus SEMUA data online")) return;
-  if (!ONLINE) { STK = RPL = ABC = PLN = SAL = null; HIST = {}; build(); localDel(); render(); msg(SEED ? "Data dihapus dari browser ini. Muat ulang halaman untuk kembali ke data bawaan." : "Data dihapus.", "ok"); return; }
+  if (!ONLINE) { STK = RPL = ABC = PLN = SAL = BRK = null; UL = []; HIST = {}; build(); localDel(); render(); msg(SEED ? "Data dihapus dari browser ini. Muat ulang halaman untuk kembali ke data bawaan." : "Data dihapus.", "ok"); return; }
   me.disabled = true; rpc("inv_clear", {p_pin: PIN}).then(function () { return sync(true); }).then(function () { me.disabled = false; msg("Semua data online dihapus.", "ok"); })
     .catch(function (x) { me.disabled = false; msg("Gagal menghapus: " + esc(x.message), "err"); });
 });
@@ -985,6 +1243,7 @@ $("pin-cancel").addEventListener("click", closePin);
 $("pin-ov").addEventListener("click", function (e) { if (e.target === $("pin-ov")) closePin(); });
 $("pin-btn").addEventListener("click", function () { if (PIN) { setPin(""); msg("Mode edit dikunci.", "ok"); } else askPin(); });
 $("up-pin").addEventListener("click", function () { askPin(); });
+$("btnUpl").addEventListener("click", function () { inp.click(); });
 
 render();
 if (ONLINE) {
@@ -998,10 +1257,10 @@ if (ONLINE) {
 if (!ONLINE) {
   $("d-where").textContent = "Versi lokal: data tersimpan di file ini dan di browser ini saja. Upload baru akan menggantikan data bawaan di browser ini.";
   SYNC.first = true; $("meta").textContent = "Memuat data…";
-  localGet().then(function (L) { var src = L && (L.stock || L.repl) ? L : SEED; if (src) { STK = src.stock || null; RPL = src.repl || null; ABC = src.abcd || (SEED && SEED.abcd) || null; PLN = src.plano || (SEED && SEED.plano) || null; SAL = src.sales || (SEED && SEED.sales) || null; HIST = src.hist || {}; } build();
+  localGet().then(function (L) { var src = L && (L.stock || L.repl || L.brk || L.sales || (L.ul && L.ul.length)) ? L : SEED; if (src) { STK = src.stock || null; RPL = src.repl || null; ABC = src.abcd || (SEED && SEED.abcd) || null; PLN = src.plano || (SEED && SEED.plano) || null; SAL = src.sales || (SEED && SEED.sales) || null; BRK = src.brk || (SEED && SEED.brk) || null; UL = src.ul || (SEED && SEED.ul) || []; HIST = src.hist || {}; } build();
     if (src && !Object.keys(HIST).length && ITEMS.length) { var H = summary(); HIST[H.date] = H; } render(); });
 }
-window.__inv = {sniff: sniff, parseABCD: parseABCD, items: function () { return ITEMS; }};
+window.__inv = {sniff: sniff, parseBrk: parseBrk, parseABCD: parseABCD, items: function () { return ITEMS; }};
 })();
 </script>
 </body>
