@@ -205,7 +205,7 @@ header.hero .btn:hover{background:rgba(255,255,255,.22);color:#fff}
 <div class="srcrow nocap" id="srcrow">
   <div id="srccards" style="display:contents"></div>
   <div class="uplbox">
-    <div class="ub"><button class="btn primary" type="button" id="btnUpl">⬆ Upload Data</button><button class="btn" id="pin-btn" type="button" hidden>🔒 PIN edit</button></div>
+    <div class="ub"><button class="btn primary" type="button" id="btnUpl">⬆ Upload Data</button><button class="btn" id="pin-btn" type="button" hidden style="display:none">🔒 PIN edit</button></div>
     <div class="hint">Bisa pilih beberapa file sekaligus: Stock Qty and Value, Replenishment Calculation by Date, Report ABCD Class (.csv), Item Planogram, History Sales (Retail and Distribution Sales), dan Report Adjust Breakage WMS. Jenis file dikenali otomatis. Sebelum disimpan, ringkasan isi file ditampilkan dulu di tab Data &amp; Upload.</div>
   </div>
 </div>
@@ -943,7 +943,7 @@ var pinCb = null;
 function setPin(p, rem) { PIN = p || "";
   try { if (PIN) { sessionStorage.setItem("inv_pin", PIN); if (rem) localStorage.setItem("inv_pin", PIN); else localStorage.removeItem("inv_pin"); } else { sessionStorage.removeItem("inv_pin"); localStorage.removeItem("inv_pin"); } } catch (e) {}
   lockUI(); }
-function lockUI() { if (!ONLINE) return; var b = $("pin-btn"); b.hidden = false; b.textContent = PIN ? "🔓 Mode edit · Kunci" : "🔒 PIN edit"; $("up-lock").hidden = !!PIN; $("drop").hidden = !PIN; }
+function lockUI() { /* PIN edit tidak dipakai lagi: upload & hapus langsung */ if (!ONLINE) return; PIN = PIN || "-"; $("pin-btn").hidden = true; $("up-lock").hidden = true; $("drop").hidden = false; }
 function askPin(note, cb) { pinCb = cb || null; $("pin-note").textContent = note || "PIN diperlukan untuk upload dan menghapus data."; $("pin-err").hidden = true; $("pin-in").value = ""; $("pin-ov").hidden = false; $("pin-in").focus(); }
 function closePin() { $("pin-ov").hidden = true; pinCb = null; }
 function pinGo() {
@@ -1116,7 +1116,7 @@ function ulCard() {
   var cats = {}; ITEMS.concat(CITEMS).forEach(function (it) { if (it.cat && it.cat !== "(kosong)") cats[it.cat] = 1; }); BR().forEach(function (x) { cats[x.cat] = 1; });
   var L = UL.slice().sort(function (a, b) { return a.mo < b.mo ? 1 : a.mo > b.mo ? -1 : b.v - a.v; }), lock = ONLINE && !PIN;
   var t = new Date(), m0 = t.getFullYear() + "-" + p2(t.getMonth() + 1);
-  return '<div class="card" id="card-ul"><div class="cardh"><div><h2>Unknown Loss (Kehilangan) · input manual</h2><p class="note">Barang hilang yang tidak tercatat sebagai breakage, misalnya selisih hasil Stock Opname. Nilai diisi positif (Rp kerugian). Bisa satu per satu atau lewat template Excel. ' + (ONLINE ? "Menyimpan dan menghapus perlu PIN edit." : "") + "</p></div>" + capBtn("card-ul") + "</div>"
+  return '<div class="card" id="card-ul"><div class="cardh"><div><h2>Unknown Loss (Kehilangan) · input manual</h2><p class="note">Barang hilang yang tidak tercatat sebagai breakage, misalnya selisih hasil Stock Opname. Nilai diisi positif (Rp kerugian). Bisa satu per satu atau lewat template Excel. </p></div>' + capBtn("card-ul") + "</div>"
     + (lock ? '<div class="lockmsg nocap" style="margin-bottom:10px">🔒 Input Unknown Loss perlu PIN edit. <button class="btn primary" type="button" id="ul-pin">Masukkan PIN</button></div>' : "")
     + '<div class="fbar nocap"' + (lock ? " hidden" : "") + '><label class="sub" style="display:flex;flex-direction:column;gap:2px">Bulan<input type="month" id="ul-mo" value="' + m0 + '"></label>'
     + '<label class="sub" style="display:flex;flex-direction:column;gap:2px">Category<input type="search" id="ul-cat" list="ul-cats" placeholder="Category"></label><datalist id="ul-cats">' + Object.keys(cats).sort().map(function (c) { return '<option value="' + esc(c) + '">'; }).join("") + "</datalist>"
@@ -1247,8 +1247,8 @@ $("btnUpl").addEventListener("click", function () { inp.click(); });
 
 render();
 if (ONLINE) {
-  $("d-where").textContent = "Data tersimpan di database online (Supabase): semua komputer yang membuka dashboard ini melihat data yang sama. Upload dan hapus data perlu PIN edit.";
-  try { var sp = sessionStorage.getItem("inv_pin") || localStorage.getItem("inv_pin"); if (sp) PIN = sp; } catch (e) {}
+  $("d-where").textContent = "Data tersimpan di database online (Supabase): semua komputer yang membuka dashboard ini melihat data yang sama.";
+  PIN = "-"; try { sessionStorage.removeItem("inv_pin"); localStorage.removeItem("inv_pin"); } catch (e) {}
   lockUI(); setSync();
   cacheGet().then(function (c) { if (c && !SYNC.ok) { DOCS = c; assemble(); render(); } sync(); });
   setInterval(function () { if (document.visibilityState === "visible" && $("pin-ov").hidden) sync(); }, 120000);
