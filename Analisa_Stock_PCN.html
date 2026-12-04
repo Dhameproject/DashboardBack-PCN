@@ -52,10 +52,13 @@ select,input[type=date],input[type=search],input[type=month],input[type=number]{
 .shmt th,.shmt td{white-space:nowrap;text-align:right;padding:8px 12px}
 .shmt th small{font-weight:500;opacity:.8}
 .shmt th.l,.shmt td.l{text-align:left}
-.shmt th:first-child{width:150px}.shmt th:last-child{width:170px}
+.shmt th:first-child{width:140px}.shmt:not(.tgt) th:last-child{width:150px}
 .shmt tbody tr:nth-child(even) td{background:rgba(0,0,0,.018)}
 .shmt tfoot td{font-weight:700;border-top:2px solid var(--line);position:static}
-@media(max-width:760px){.shmt{table-layout:auto}.shmt th:first-child,.shmt th:last-child{width:auto}.shmt th,.shmt td{padding:7px 8px;font-size:12px}.shmt th:last-child,.shmt td:last-child{display:none}}
+@media(max-width:760px){.shmt{table-layout:auto}.shmt th:first-child,.shmt th:last-child{width:auto}.shmt th,.shmt td{padding:7px 8px;font-size:12px}.shmt input{width:80px!important}}
+.shmt td.tgc{color:var(--ink2)}.shmt td.tgc small,.shmt td.mut small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.shmt td.ovr{color:var(--bad);font-weight:600}.shmt th.c,.shmt td.c{text-align:center}
+.shmt{font-size:13px}.shmt.tgt input{width:120px;text-align:right;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .shbar{display:inline-block;vertical-align:middle;width:90px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-right:6px}
 .shbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:560px}
@@ -919,13 +922,13 @@ function idb() { return new Promise(function (ok) { if (IDB) return ok(IDB); try
 function cacheGet() { return idb().then(function (db) { return new Promise(function (ok) { if (!db) return ok(null); try { var r = db.transaction("kv").objectStore("kv").get("docs"); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } }); }); }
 function cachePut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put(DOCS, "docs"); } catch (e) {} }); }
 function localGet() { return idb().then(function (db) { return new Promise(function (ok) { if (!db) return ok(null); try { var r = db.transaction("kv").objectStore("kv").get("local"); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } }); }); }
-function localPut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put({stock: STK, repl: RPL, abcd: ABC, plano: PLN, sales: SAL, brk: BRK, ul: UL, hist: HIST}, "local"); } catch (e) {} }); }
+function localPut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put({stock: STK, repl: RPL, abcd: ABC, plano: PLN, sales: SAL, brk: BRK, ul: UL, tgt: TGT, hist: HIST}, "local"); } catch (e) {} }); }
 function localDel() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").delete("local"); } catch (e) {} }); }
 function assemble() {
   var mk = function (k) { var m = DOCS[k + "|meta"]; if (!m) return null; m = m.data; var rows = [];
     for (var i = 0; i < m.n; i++) { var c = DOCS[k + "|" + m.tag + "-" + i]; if (!c) return null; rows = rows.concat(c.data.rows); }
     return {kind: k, date: m.date, at: m.at, store: m.store, file: m.file, upAt: m.upAt, dict: m.dict, rows: rows, from: m.from, months: m.months, lines: m.lines, fmt: m.fmt, batches: m.batches}; };
-  STK = mk("stock"); RPL = mk("repl"); ABC = mk("abcd"); PLN = mk("plano"); SAL = mk("sales"); BRK = mk("brk"); UL = DOCS["ul|list"] && DOCS["ul|list"].data && DOCS["ul|list"].data.rows || []; HIST = {};
+  STK = mk("stock"); RPL = mk("repl"); ABC = mk("abcd"); PLN = mk("plano"); SAL = mk("sales"); BRK = mk("brk"); UL = DOCS["ul|list"] && DOCS["ul|list"].data && DOCS["ul|list"].data.rows || []; TGT = tgtNorm(DOCS["tgt|set"] && DOCS["tgt|set"].data); HIST = {};
   Object.keys(DOCS).forEach(function (k) { if (k.indexOf("hist|") === 0) HIST[DOCS[k].data.date || k.slice(5)] = DOCS[k].data; });
   build();
 }
@@ -995,7 +998,7 @@ function capture(b, cardId, mod, suffix) {
 }
 
 /* ===== Shrinkage: Known Loss (Breakage, dari Report Adjust Breakage WMS) + Unknown Loss (kehilangan, input manual) ===== */
-var BRK = null, UL = [];
+var BRK = null, UL = [], TGT = {k: null, u: null, mo: {}};
 function rpF(v) { if (v == null || isNaN(v)) return "—"; return (v < 0 ? "-Rp " : "Rp ") + nf.format(Math.round(Math.abs(v))); }
 var upRm = function (v) { return str(v).replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").toUpperCase(); };
 function parseBrk(rows, hi) {
@@ -1042,6 +1045,15 @@ function renderShr() {
   var SM = salesByMonth(), sv = sumBy(M, function (m) { return SM[m] || 0; });
   var byMo = function (L, fv) { var o = {}; L.forEach(function (x) { o[x.mo] = (o[x.mo] || 0) + fv(x); }); return o; };
   var KM = byMo(K, function (x) { return x.loss; }), UM = byMo(U, function (x) { return x.v; }), TM = {}; M.forEach(function (m) { TM[m] = (useK ? KM[m] || 0 : 0) + (useU ? UM[m] || 0 : 0); });
+  // target per bulan = Sales bulan itu × target % (input manual)
+  var TG = {}, TT = {k: null, u: null, t: null}, addT = function (o, k, v) { if (v != null) o[k] = (o[k] || 0) + v; };
+  M.forEach(function (m) { var p = tgtPct(m), sm = SM[m] || 0, k = useK && p.k != null && sm ? sm * p.k / 100 : null, u = useU && p.u != null && sm ? sm * p.u / 100 : null, t = k == null && u == null ? null : (k || 0) + (u || 0);
+    TG[m] = {k: k, u: u, t: t, kp: useK ? p.k : null, up: useU ? p.u : null, tp: t == null ? null : (useK && p.k != null ? p.k : 0) + (useU && p.u != null ? p.u : 0)}; addT(TT, "k", k); addT(TT, "u", u); addT(TT, "t", t); });
+  var tgC = function (v, p) { return v == null ? '<td class="mut">' + (p != null ? '<small>' + nf3.format(p) + "%</small>" : "·") + "</td>" : '<td class="tgc">' + nf.format(Math.round(v)) + "<small>" + nf3.format(p) + "%</small></td>"; };
+  var cellT = function (v, g) { return "<td" + (g != null && (v || 0) > g ? ' class="ovr"' : "") + ">" + (v ? lossT(v) : '<span class="mut">·</span>') + "</td>"; };
+  var stC = function (v, g, kv0, kg, uv0, ug) { var ko = kg != null && (kv0 || 0) > kg, uo = ug != null && (uv0 || 0) > ug;
+    return '<td class="c">' + (g == null ? '<span class="mut">·</span>' : v > g ? '<span class="badge b-bad" title="Total lewat target ' + nf.format(Math.round(v - g)) + '">✕ Lewat ' + nf.format(Math.round(v - g)) + "</span>"
+      : ko || uo ? '<span class="badge b-warn" title="Total masih di bawah target, tapi ' + (ko ? "Known Loss" : "Unknown Loss") + ' melewati targetnya">! ' + (ko && uo ? "Known & Unknown" : ko ? "Known" : "Unknown") + " lewat</span>" : '<span class="badge b-good">✓ Aman</span>') + "</td>"; };
   var mx = M.slice().sort(function (a, b) { return TM[b] - TM[a]; })[0];
   var catO = opts(B.concat(UL.map(function (u) { return {cat: u.cat || "(kosong)"}; })), "cat"), rsO = opts(B, "rs"), mbO = opts(B, "mb"), moO = MO.slice().reverse().map(function (m) { return [m, moLong(m)]; });
   var act = f.mo.length || f.cat.length || f.rs.length || f.mb.length || f.q;
@@ -1057,29 +1069,31 @@ function renderShr() {
     + kpi("Unknown Loss (Kehilangan)", '<span style="color:var(--warn)">' + rpF(uv) + "</span>", n0(U.length) + " catatan · input manual")
     + kpi("Rata-rata per bulan", rpF(tv / Math.max(1, M.length)), "dari " + M.length + " bulan")
     + kpi("Bulan tertinggi", mx ? esc(moLab(mx)) : "—", mx ? rpF(TM[mx]) + " shrinkage" : "")
+    + (TT.t != null ? kpi("Target Shrinkage", rpF(TT.t), (tv > TT.t ? '<span class="neg">✕ Lewat target ' + rpF(tv - TT.t) + "</span>" : '<span style="color:var(--good)">✓ Di bawah target, sisa ' + rpF(TT.t - tv) + "</span>") + (sv ? " · " + nf3.format(TT.t / sv * 100) + "% Sales" : "")) : "")
     + (SAL ? kpi("Shrinkage ÷ Sales", sv ? nf3.format(tv / sv * 100) + "%" : "—", "Sales bulan yang sama " + rpF(sv) + " (History Sales)") : "") + "</div>";
 
   // 1. Tren per bulan (stacked Known + Unknown)
-  var bw = 1000, bh = 150, NM = M.length || 1, slot = bw / NM, mxV = Math.max.apply(null, M.map(function (m) { return Math.max(0, useK ? KM[m] || 0 : 0) + Math.max(0, useU ? UM[m] || 0 : 0); }).concat([1]));
-  var chart = '<svg viewBox="0 0 ' + bw + " " + (bh + 34) + '" role="img" aria-label="Shrinkage per bulan" style="width:100%;height:auto;display:block;margin:4px 0 6px">'
-    + M.map(function (m, i) { var a = Math.max(0, useK ? KM[m] || 0 : 0), b = Math.max(0, useU ? UM[m] || 0 : 0), ha = a / mxV * bh, hb = b / mxV * bh, xx = i * slot + slot * 0.2, w = slot * 0.6, y0 = bh + 16;
-      return '<g data-tip="<b>' + esc(moLong(m)) + "</b>Known Loss Rp " + nf.format(Math.round(KM[m] || 0)) + "<br>Unknown Loss Rp " + nf.format(Math.round(UM[m] || 0)) + (SM[m] ? "<br>% Sales " + nf3.format(TM[m] / SM[m] * 100) + "%" : "") + '">'
+  var bw = 1000, bh = 150, NM = M.length || 1, slot = bw / NM, mxV = Math.max.apply(null, M.map(function (m) { return Math.max(0, useK ? KM[m] || 0 : 0) + Math.max(0, useU ? UM[m] || 0 : 0); }).concat(M.map(function (m) { return TG[m].t || 0; })).concat([1]));
+  var chart = '<svg viewBox="0 0 ' + bw + " " + (bh + 44) + '" role="img" aria-label="Shrinkage per bulan" style="width:100%;height:auto;display:block;margin:4px 0 6px">'
+    + M.map(function (m, i) { var a = Math.max(0, useK ? KM[m] || 0 : 0), b = Math.max(0, useU ? UM[m] || 0 : 0), ha = a / mxV * bh, hb = b / mxV * bh, xx = i * slot + slot * 0.2, w = slot * 0.6, y0 = bh + 26;
+      return '<g data-tip="<b>' + esc(moLong(m)) + "</b>Known Loss Rp " + nf.format(Math.round(KM[m] || 0)) + "<br>Unknown Loss Rp " + nf.format(Math.round(UM[m] || 0)) + (SM[m] ? "<br>% Sales " + nf3.format(TM[m] / SM[m] * 100) + "%" : "") + (TG[m] && TG[m].t != null ? "<br>Target Rp " + nf.format(Math.round(TG[m].t)) + " (" + nf3.format(TG[m].tp) + "%)" : "") + '">'
         + (ha ? '<rect x="' + xx.toFixed(1) + '" y="' + (y0 - ha).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + ha.toFixed(1) + '" rx="3" fill="var(--accent)"/>' : "")
         + (hb ? '<rect x="' + xx.toFixed(1) + '" y="' + (y0 - ha - hb - (ha ? 2 : 0)).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hb.toFixed(1) + '" rx="3" fill="var(--warn)"/>' : "")
-        + '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (y0 - ha - hb - 6).toFixed(1) + '" text-anchor="middle" font-size="9" fill="var(--ink2)">' + (TM[m] ? nf.format(Math.round(TM[m])) : "") + "</text>"
-        + '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (bh + 32) + '" text-anchor="middle" font-size="11" fill="var(--mut)">' + esc(moLab(m)) + "</text></g>"; }).join("") + "</svg>";
+        + (TG[m] && TG[m].t != null ? '<line x1="' + (xx - 4).toFixed(1) + '" x2="' + (xx + w + 4).toFixed(1) + '" y1="' + (y0 - Math.min(bh + 8, TG[m].t / mxV * bh)).toFixed(1) + '" y2="' + (y0 - Math.min(bh + 8, TG[m].t / mxV * bh)).toFixed(1) + '" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 3"/>' : "")
+        + '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (y0 - Math.max(ha + hb + (ha && hb ? 2 : 0), TG[m] && TG[m].t != null ? Math.min(bh + 8, TG[m].t / mxV * bh) : 0) - 6).toFixed(1) + '" text-anchor="middle" font-size="9" fill="var(--ink2)">' + (TM[m] ? nf.format(Math.round(TM[m])) : "") + "</text>"
+        + '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (bh + 42) + '" text-anchor="middle" font-size="11" fill="var(--mut)">' + esc(moLab(m)) + "</text></g>"; }).join("") + "</svg>";
   var cell = function (v) { return "<td>" + (v ? lossT(v) : '<span class="mut">·</span>') + "</td>"; };
   h += '<div class="card" id="card-shm"><div class="cardh"><div><h2>Shrinkage per bulan' + (desc ? " · " + esc(desc) : "") + '</h2><p class="note">Nilai dalam Rupiah. Known Loss = nilai Report Adjust Breakage WMS (Total Value Breakage, dibalik jadi positif = rugi). Unknown Loss = input manual. ' + (SAL ? "% Sales = Shrinkage ÷ Amount Exclude Tax History Sales bulan yang sama." : "Upload History Sales untuk melihat % terhadap Sales.") + '</p></div>' + capBtn("card-shm") + "</div>"
-    + '<div class="legend">' + (useK ? '<span><i style="background:var(--accent)"></i>Known Loss (Breakage)</span>' : "") + (useU ? '<span><i style="background:var(--warn)"></i>Unknown Loss (Kehilangan)</span>' : "") + "</div>" + chart
-    + '<div class="tw"><table class="shmt"><thead><tr><th class="l">Bulan</th>' + (useK ? "<th>Known Loss<br><small>(Breakage)</small></th>" : "") + (useU ? "<th>Unknown Loss<br><small>(Kehilangan)</small></th>" : "") + '<th>Total Shrinkage</th>' + (SAL ? "<th>Sales<br><small>(Amount Excl Tax)</small></th><th>% Sales</th>" : "") + '<th class="l">Porsi bulan</th></tr></thead><tbody>'
-    + M.map(function (m) { var t = TM[m] || 0, pw = tv > 0 ? Math.max(0, t) / Math.max.apply(null, M.map(function (z) { return TM[z] || 0; }).concat([1])) * 100 : 0;
-        return '<tr><td class="l">' + esc(moLong(m)) + "</td>" + (useK ? cell(KM[m]) : "") + (useU ? cell(UM[m]) : "") + "<td><b>" + (t ? lossT(t) : '<span class="mut">·</span>') + "</b></td>"
-          + (SAL ? '<td class="mut">' + (SM[m] ? nf.format(Math.round(SM[m])) : "·") + "</td><td>" + (SM[m] ? nf3.format(t / SM[m] * 100) + "%" : "·") + "</td>" : "")
-          + '<td class="l"><span class="shbar"><i style="width:' + pw.toFixed(1) + '%"></i></span> ' + (tv ? (t / tv * 100).toFixed(1).replace(".", ",") + "%" : "") + "</td></tr>"; }).join("")
-    + '</tbody><tfoot><tr><td class="l">Total ' + M.length + " bulan</td>" + (useK ? "<td>" + lossT(kv) + "</td>" : "") + (useU ? "<td>" + lossT(uv) + "</td>" : "") + "<td>" + lossT(tv) + "</td>"
-    + (SAL ? "<td>" + nf.format(Math.round(sv)) + "</td><td>" + (sv ? nf3.format(tv / sv * 100) + "%" : "·") + "</td>" : "") + '<td class="l">100%</td></tr>'
-    + '<tr><td class="l mut">Rata-rata / bulan</td>' + (useK ? '<td class="mut">' + nf.format(Math.round(kv / Math.max(1, M.length))) + "</td>" : "") + (useU ? '<td class="mut">' + nf.format(Math.round(uv / Math.max(1, M.length))) + "</td>" : "") + '<td class="mut">' + nf.format(Math.round(tv / Math.max(1, M.length))) + "</td>"
-    + (SAL ? '<td class="mut">' + nf.format(Math.round(sv / Math.max(1, M.length))) + '</td><td class="mut"></td>' : "") + '<td class="l"></td></tr></tfoot></table></div></div>';
+    + '<div class="legend">' + (useK ? '<span><i style="background:var(--accent)"></i>Known Loss (Breakage)</span>' : "") + (useU ? '<span><i style="background:var(--warn)"></i>Unknown Loss (Kehilangan)</span>' : "") + (TT.t != null ? '<span><i style="background:none;border-top:2px dashed var(--bad);height:0;border-radius:0"></i>Target Shrinkage</span>' : "") + "</div>" + chart
+    + (SAL ? "" : '<p class="note nocap">Target dihitung dari Sales per bulan. Upload <b>History Sales</b> agar target Rp dan status muncul.</p>')
+    + '<div class="tw"><table class="shmt"><thead><tr><th class="l">Bulan</th>' + (useK ? "<th>Known Loss<br><small>(Breakage)</small></th><th>Target Known<br><small>Rp · % Sales</small></th>" : "") + (useU ? "<th>Unknown Loss<br><small>(Kehilangan)</small></th><th>Target Unknown<br><small>Rp · % Sales</small></th>" : "") + "<th>Total Shrinkage</th><th>Target Total<br><small>Rp · % Sales</small></th>" + (SAL ? "<th>Sales<br><small>(Amount Excl Tax)</small></th>" : "") + '<th>% Sales</th><th class="c">Status</th></tr></thead><tbody>'
+    + M.map(function (m) { var t = TM[m] || 0, g = TG[m];
+        return '<tr><td class="l">' + esc(moLong(m)) + "</td>" + (useK ? cellT(KM[m], g.k) + tgC(g.k, g.kp) : "") + (useU ? cellT(UM[m], g.u) + tgC(g.u, g.up) : "") + "<td><b>" + (t ? lossT(t) : '<span class="mut">·</span>') + "</b></td>" + tgC(g.t, g.tp)
+          + (SAL ? '<td class="mut">' + (SM[m] ? nf.format(Math.round(SM[m])) : "·") + "</td>" : "") + "<td>" + (SM[m] ? nf3.format(t / SM[m] * 100) + "%" : "·") + "</td>" + stC(t, g.t, useK ? KM[m] : 0, g.k, useU ? UM[m] : 0, g.u) + "</tr>"; }).join("")
+    + '</tbody><tfoot><tr><td class="l">Total ' + M.length + " bulan</td>" + (useK ? "<td>" + lossT(kv) + "</td>" + tgC(TT.k, sv ? TT.k / sv * 100 : null) : "") + (useU ? "<td>" + lossT(uv) + "</td>" + tgC(TT.u, sv ? TT.u / sv * 100 : null) : "") + "<td>" + lossT(tv) + "</td>" + tgC(TT.t, sv ? TT.t / sv * 100 : null)
+    + (SAL ? "<td>" + nf.format(Math.round(sv)) + "</td>" : "") + "<td>" + (sv ? nf3.format(tv / sv * 100) + "%" : "·") + "</td>" + stC(tv, TT.t, useK ? kv : 0, TT.k, useU ? uv : 0, TT.u) + "</tr>"
+    + '<tr><td class="l mut">Rata-rata / bulan</td>' + (useK ? '<td class="mut">' + nf.format(Math.round(kv / Math.max(1, M.length))) + '</td><td class="mut">' + (TT.k != null ? nf.format(Math.round(TT.k / M.length)) : "") + "</td>" : "") + (useU ? '<td class="mut">' + nf.format(Math.round(uv / Math.max(1, M.length))) + '</td><td class="mut">' + (TT.u != null ? nf.format(Math.round(TT.u / M.length)) : "") + "</td>" : "") + '<td class="mut">' + nf.format(Math.round(tv / Math.max(1, M.length))) + '</td><td class="mut">' + (TT.t != null ? nf.format(Math.round(TT.t / M.length)) : "") + "</td>"
+    + (SAL ? '<td class="mut">' + nf.format(Math.round(sv / Math.max(1, M.length))) + "</td>" : "") + "<td></td><td></td></tr></tfoot></table></div></div>";
 
   // 2. Per Category per bulan
   var CK = grpBy(K, "cat"), CU = grpBy(U.map(function (u) { return {cat: u.cat || "(kosong)", mo: u.mo, v: u.v}; }), "cat"), cats = Object.keys(Object.assign({}, useK ? CK : {}, useU ? CU : {})).sort();
@@ -1123,7 +1137,33 @@ function renderShr() {
       + (DL.slice(0, lim).map(function (x) { return '<tr><td class="l">' + dl(x.d) + '</td><td class="l">' + esc(x.id) + '</td><td class="wr">' + esc(x.cat) + '</td><td class="wr">' + esc(x.mb) + '</td><td class="l"><b>' + esc(x.no) + '</b></td><td class="nm">' + esc(x.nm) + "</td><td>" + n1(x.q) + '</td><td class="l">' + esc(x.u) + "</td><td>" + n0(x.uc) + "</td><td>" + lossT(x.loss) + '</td><td class="l">' + esc(x.rs) + '</td><td class="wr">' + esc(x.rk) + '</td><td class="l">' + esc(x.by) + "</td></tr>"; }).join("") || '<tr><td class="l mut" colspan="13">Tidak ada baris.</td></tr>')
       + "</tbody></table></div>" + (DL.length > lim ? '<div class="row nocap" style="margin-top:8px"><span class="sub">Menampilkan ' + n0(lim) + " dari " + n0(DL.length) + ' baris (Download Excel berisi semua)</span><button class="btn" id="sh-all" type="button">Tampilkan semua</button></div>' : "") + "</div>";
   }
-  $("p-shr").innerHTML = h + ulCard();
+  $("p-shr").innerHTML = h + tgtCard(M) + ulCard();
+}
+/* target shrinkage: % dari Sales per bulan, input manual (default + per bulan) */
+function tgtNorm(d) { d = d || {}; var o = {k: d.k == null || d.k === "" ? null : +d.k, u: d.u == null || d.u === "" ? null : +d.u, mo: {}};
+  Object.keys(d.mo || {}).forEach(function (m) { var x = d.mo[m] || {}, k = x.k == null || x.k === "" ? null : +x.k, u = x.u == null || x.u === "" ? null : +x.u; if (k != null || u != null) o.mo[m] = {k: k, u: u}; }); return o; }
+function tgtPct(m) { var x = TGT.mo[m] || {}; return {k: x.k != null ? x.k : TGT.k, u: x.u != null ? x.u : TGT.u}; }
+function tgtCard(M) {
+  var pv = function (v) { return v == null ? "" : String(v); }, SM = salesByMonth(), all = {}; M.forEach(function (m) { all[m] = 1; }); Object.keys(TGT.mo).forEach(function (m) { all[m] = 1; });
+  var MM = Object.keys(all).sort();
+  return '<div class="card" id="card-tgt"><div class="cardh"><div><h2>Target Shrinkage · input manual</h2><p class="note">Target diisi dalam <b>% dari Sales</b> (Amount Excl Tax History Sales). Target Rp per bulan = Sales bulan itu × target %. Isi <b>Default</b> untuk semua bulan; kolom per bulan boleh dikosongkan (ikut Default) atau diisi kalau target bulan itu berbeda.</p></div>' + capBtn("card-tgt") + "</div>"
+    + '<div class="fbar nocap"><label class="sub" style="display:flex;flex-direction:column;gap:2px">Default target Known Loss (% Sales)<input type="number" id="tg-k" step="0.001" min="0" style="width:170px" value="' + pv(TGT.k) + '" placeholder="mis. 0,050"></label>'
+    + '<label class="sub" style="display:flex;flex-direction:column;gap:2px">Default target Unknown Loss (% Sales)<input type="number" id="tg-u" step="0.001" min="0" style="width:170px" value="' + pv(TGT.u) + '" placeholder="mis. 0,030"></label>'
+    + '<button class="btn primary" type="button" id="tg-sv">Simpan target</button><span class="sub">Pakai titik untuk desimal di kotak isian (0.05 = 0,050%).</span></div>'
+    + '<div class="tw"><table class="shmt tgt"><thead><tr><th class="l">Bulan</th><th>Sales<br><small>(Amount Excl Tax)</small></th><th>Target Known<br><small>% Sales (kosong = default)</small></th><th>Target Unknown<br><small>% Sales (kosong = default)</small></th><th>Target Rp<br><small>Known + Unknown</small></th></tr></thead><tbody>'
+    + (MM.map(function (m) { var x = TGT.mo[m] || {}, p = tgtPct(m), sm = SM[m] || 0, t = p.k == null && p.u == null ? null : sm * ((p.k || 0) + (p.u || 0)) / 100;
+        return '<tr><td class="l">' + esc(moLong(m)) + '</td><td class="mut">' + (sm ? nf.format(Math.round(sm)) : "·") + '</td><td><input type="number" step="0.001" min="0" data-tgm="' + m + '" data-tgf="k" value="' + pv(x.k) + '" placeholder="' + (TGT.k != null ? nf3.format(TGT.k) : "") + '"></td><td><input type="number" step="0.001" min="0" data-tgm="' + m + '" data-tgf="u" value="' + pv(x.u) + '" placeholder="' + (TGT.u != null ? nf3.format(TGT.u) : "") + '"></td><td>' + (t != null && sm ? nf.format(Math.round(t)) : '<span class="mut">·</span>') + "</td></tr>"; }).join("") || '<tr><td class="l mut" colspan="5">Belum ada bulan data.</td></tr>')
+    + "</tbody></table></div></div>";
+}
+function tgtSave() {
+  var rd = function (el) { var v = el ? el.value.trim().replace(",", ".") : ""; return v === "" ? null : +v; }, bad = false, d = {k: rd($("tg-k")), u: rd($("tg-u")), mo: {}};
+  document.querySelectorAll("[data-tgm]").forEach(function (el) { var m = el.getAttribute("data-tgm"), v = rd(el); if (v == null) return; if (!(v >= 0)) { bad = true; return; } (d.mo[m] = d.mo[m] || {})[el.getAttribute("data-tgf")] = v; });
+  if (bad || (d.k != null && !(d.k >= 0)) || (d.u != null && !(d.u >= 0))) { msg("✕ Target harus angka 0 atau lebih (dalam %).", "err"); return; }
+  var old = TGT; TGT = tgtNorm(d);
+  if (!ONLINE) { localPut(); render(); msg("✓ Target Shrinkage disimpan di browser ini.", "ok"); return; }
+  $("tg-sv").disabled = true;
+  rpc("inv_put", {p_pin: PIN, p_docs: [{coll: "tgt", id: "set", data: Object.assign({upAt: new Date().toISOString()}, TGT)}]}).then(function () { return sync(true); }).then(function () { render(); msg("✓ Target Shrinkage tersimpan online. Semua komputer akan melihat target ini.", "ok"); })
+    .catch(function (e) { TGT = old; render(); msg("✕ Gagal menyimpan target: " + esc(e.message), "err"); });
 }
 /* kartu input Unknown Loss */
 function ulCard() {
@@ -1192,6 +1232,7 @@ document.addEventListener("click", function (e) {
   if (id2 === "sh-all") { ST.sh.all = true; render(); return; }
   if (id2 === "sh-xl") { shXL(); return; }
   if (id2 === "ul-add") { ulAdd(); return; }
+  if (id2 === "tg-sv") { tgtSave(); return; }
   if (id2 === "ul-pin") { askPin("PIN diperlukan untuk input Unknown Loss.", render); return; }
   if (id2 === "ul-tpl") { ulTpl(); return; }
   if (id2 === "ul-up") { $("ul-file").click(); return; }
@@ -1271,7 +1312,7 @@ if (ONLINE) {
 if (!ONLINE) {
   $("d-where").textContent = "Versi lokal: data tersimpan di file ini dan di browser ini saja. Upload baru akan menggantikan data bawaan di browser ini.";
   SYNC.first = true; $("meta").textContent = "Memuat data…";
-  localGet().then(function (L) { var src = L && (L.stock || L.repl || L.brk || L.sales || (L.ul && L.ul.length)) ? L : SEED; if (src) { STK = src.stock || null; RPL = src.repl || null; ABC = src.abcd || (SEED && SEED.abcd) || null; PLN = src.plano || (SEED && SEED.plano) || null; SAL = src.sales || (SEED && SEED.sales) || null; BRK = src.brk || (SEED && SEED.brk) || null; UL = src.ul || (SEED && SEED.ul) || []; HIST = src.hist || {}; } build();
+  localGet().then(function (L) { var src = L && (L.stock || L.repl || L.brk || L.sales || (L.ul && L.ul.length)) ? L : SEED; if (src) { STK = src.stock || null; RPL = src.repl || null; ABC = src.abcd || (SEED && SEED.abcd) || null; PLN = src.plano || (SEED && SEED.plano) || null; SAL = src.sales || (SEED && SEED.sales) || null; BRK = src.brk || (SEED && SEED.brk) || null; UL = src.ul || (SEED && SEED.ul) || []; TGT = tgtNorm(src.tgt || (SEED && SEED.tgt)); HIST = src.hist || {}; } build();
     if (src && !Object.keys(HIST).length && ITEMS.length) { var H = summary(); HIST[H.date] = H; } render(); });
 }
 window.__inv = {sniff: sniff, parseBrk: parseBrk, parseABCD: parseABCD, items: function () { return ITEMS; }};
