@@ -57,6 +57,7 @@ select,input[type=date],input[type=search],input[type=month],input[type=number]{
 .shmt tfoot td{font-weight:700;border-top:2px solid var(--line);position:static}
 @media(max-width:760px){.shmt{table-layout:auto}.shmt th:first-child,.shmt th:last-child{width:auto}.shmt th,.shmt td{padding:7px 8px;font-size:12px}.shmt input{width:80px!important}}
 .shmt td.tgc{color:var(--ink2)}.shmt td.tgc small,.shmt td.mut small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.shmt small.perl{display:block;font-size:11px;color:var(--mut);font-weight:500}
 .shmt td.ovr{color:var(--bad);font-weight:600}.shmt th.c,.shmt td.c{text-align:center}
 .shmt{font-size:13px}.shmt.tgt input{width:120px;text-align:right;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .shbar{display:inline-block;vertical-align:middle;width:90px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-right:6px}
@@ -922,13 +923,13 @@ function idb() { return new Promise(function (ok) { if (IDB) return ok(IDB); try
 function cacheGet() { return idb().then(function (db) { return new Promise(function (ok) { if (!db) return ok(null); try { var r = db.transaction("kv").objectStore("kv").get("docs"); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } }); }); }
 function cachePut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put(DOCS, "docs"); } catch (e) {} }); }
 function localGet() { return idb().then(function (db) { return new Promise(function (ok) { if (!db) return ok(null); try { var r = db.transaction("kv").objectStore("kv").get("local"); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } }); }); }
-function localPut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put({stock: STK, repl: RPL, abcd: ABC, plano: PLN, sales: SAL, brk: BRK, ul: UL, tgt: TGT, hist: HIST}, "local"); } catch (e) {} }); }
+function localPut() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put({stock: STK, repl: RPL, abcd: ABC, plano: PLN, sales: SAL, brk: BRK, ul: UL, tgt: TGT, per: PER, hist: HIST}, "local"); } catch (e) {} }); }
 function localDel() { return idb().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").delete("local"); } catch (e) {} }); }
 function assemble() {
   var mk = function (k) { var m = DOCS[k + "|meta"]; if (!m) return null; m = m.data; var rows = [];
     for (var i = 0; i < m.n; i++) { var c = DOCS[k + "|" + m.tag + "-" + i]; if (!c) return null; rows = rows.concat(c.data.rows); }
     return {kind: k, date: m.date, at: m.at, store: m.store, file: m.file, upAt: m.upAt, dict: m.dict, rows: rows, from: m.from, months: m.months, lines: m.lines, fmt: m.fmt, batches: m.batches}; };
-  STK = mk("stock"); RPL = mk("repl"); ABC = mk("abcd"); PLN = mk("plano"); SAL = mk("sales"); BRK = mk("brk"); UL = DOCS["ul|list"] && DOCS["ul|list"].data && DOCS["ul|list"].data.rows || []; TGT = tgtNorm(DOCS["tgt|set"] && DOCS["tgt|set"].data); HIST = {};
+  STK = mk("stock"); RPL = mk("repl"); ABC = mk("abcd"); PLN = mk("plano"); SAL = mk("sales"); BRK = mk("brk"); UL = DOCS["ul|list"] && DOCS["ul|list"].data && DOCS["ul|list"].data.rows || []; TGT = tgtNorm(DOCS["tgt|set"] && DOCS["tgt|set"].data); PER = perNorm(DOCS["per|set"] && DOCS["per|set"].data); HIST = {};
   Object.keys(DOCS).forEach(function (k) { if (k.indexOf("hist|") === 0) HIST[DOCS[k].data.date || k.slice(5)] = DOCS[k].data; });
   build();
 }
@@ -998,7 +999,7 @@ function capture(b, cardId, mod, suffix) {
 }
 
 /* ===== Shrinkage: Known Loss (Breakage, dari Report Adjust Breakage WMS) + Unknown Loss (kehilangan, input manual) ===== */
-var BRK = null, UL = [], TGT = {k: null, u: null, mo: {}};
+var BRK = null, UL = [], TGT = {k: null, u: null, mo: {}}, PER = {};
 function rpF(v) { if (v == null || isNaN(v)) return "—"; return (v < 0 ? "-Rp " : "Rp ") + nf.format(Math.round(Math.abs(v))); }
 var upRm = function (v) { return str(v).replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").toUpperCase(); };
 function parseBrk(rows, hi) {
@@ -1025,13 +1026,20 @@ function mergeBrk(o, n) {
 }
 /* baris breakage siap pakai: loss = nilai kerugian (positif = rugi) */
 function brkRows() { if (!BRK) return []; var d = BRK.dict;
-  return BRK.rows.map(function (r) { var iso = dayISO(r[0]); return {d: iso, mo: iso.slice(0, 7), id: r[1], cat: d[r[2]], mb: d[r[3]], no: r[4], nm: r[5], qa: r[6], qadj: r[7], q: -r[8], u: d[r[9]], uc: r[10], loss: -r[11], rs: d[r[12]], rk: d[r[13]], by: d[r[14]], ext: d[r[15]]}; }); }
-var BRKR = null; function BR() { if (!BRKR) BRKR = brkRows(); return BRKR; }
+  return BRK.rows.map(function (r) { var iso = dayISO(r[0]); return {d: iso, mo: perMo(iso), id: r[1], cat: d[r[2]], mb: d[r[3]], no: r[4], nm: r[5], qa: r[6], qadj: r[7], q: -r[8], u: d[r[9]], uc: r[10], loss: -r[11], rs: d[r[12]], rk: d[r[13]], by: d[r[14]], ext: d[r[15]]}; }); }
+var BRKR = null, BRKX = []; function BR() { if (!BRKR) { var all = brkRows(); BRKR = all.filter(function (x) { return x.mo; }); BRKX = all.filter(function (x) { return !x.mo; }); } return BRKR; }
+/* periode bulan custom: {"2026-11": {s: "2026-10-26", e: "2026-11-28"}}. Tanggal di dalam periode custom masuk bulan itu;
+   bulan tanpa periode custom memakai tanggal kalender (1–akhir bulan) KECUALI tanggal yang sudah dipakai periode lain;
+   tanggal kalender bulan yang punya periode custom tapi di luar periodenya = di luar periode (tidak dihitung). */
+function perNorm(d) { var o = {}, p = d && d.p || {}; Object.keys(p).forEach(function (m) { var x = p[m] || {}; if (/^\d{4}-\d{2}$/.test(m) && /^\d{4}-\d{2}-\d{2}$/.test(x.s) && /^\d{4}-\d{2}-\d{2}$/.test(x.e) && x.s <= x.e) o[m] = {s: x.s, e: x.e}; }); return o; }
+function perMo(iso) { if (!iso) return null; for (var m in PER) { if (iso >= PER[m].s && iso <= PER[m].e) return m; } var c = iso.slice(0, 7); return PER[c] ? null : c; }
+function dShort(iso) { return +iso.slice(8) + " " + BL3[+iso.slice(5, 7) - 1] + " " + iso.slice(0, 4); }
+function perLab(m) { return PER[m] ? dShort(PER[m].s) + " – " + dShort(PER[m].e) : ""; }
 function newSH() { return {mo: [], cat: [], rs: [], mb: [], typ: "all", q: "", all: false, mt: "known"}; }
 ST.sh = newSH();
 function moLab(m) { return BL3[+m.slice(5) - 1] + " " + m.slice(2, 4); }
 function moLong(m) { return BLN[+m.slice(5) - 1] + " " + m.slice(0, 4); }
-function salesByMonth() { var o = {}; if (!SAL) return o; var S2 = salesV2(SAL); S2.rows.forEach(function (r) { r[6].forEach(function (e) { var m = dayISO(e[0]).slice(0, 7); o[m] = (o[m] || 0) + e[2]; }); }); return o; }
+function salesByMonth() { var o = {}; if (!SAL) return o; var S2 = salesV2(SAL); S2.rows.forEach(function (r) { r[6].forEach(function (e) { var m = perMo(dayISO(e[0])); if (m) o[m] = (o[m] || 0) + e[2]; }); }); return o; }
 function ulMonths() { var m = {}; UL.forEach(function (u) { if (u.mo) m[u.mo] = 1; }); return m; }
 
 function renderShr() {
@@ -1088,7 +1096,7 @@ function renderShr() {
     + (SAL ? "" : '<p class="note nocap">Target dihitung dari Sales per bulan. Upload <b>History Sales</b> agar target Rp dan status muncul.</p>')
     + '<div class="tw"><table class="shmt"><thead><tr><th class="l">Bulan</th>' + (useK ? "<th>Known Loss<br><small>(Breakage)</small></th><th>Target Known<br><small>Rp · % Sales</small></th>" : "") + (useU ? "<th>Unknown Loss<br><small>(Kehilangan)</small></th><th>Target Unknown<br><small>Rp · % Sales</small></th>" : "") + "<th>Total Shrinkage</th><th>Target Total<br><small>Rp · % Sales</small></th>" + (SAL ? "<th>Sales<br><small>(Amount Excl Tax)</small></th>" : "") + '<th>% Sales</th><th class="c">Status</th></tr></thead><tbody>'
     + M.map(function (m) { var t = TM[m] || 0, g = TG[m];
-        return '<tr><td class="l">' + esc(moLong(m)) + "</td>" + (useK ? cellT(KM[m], g.k) + tgC(g.k, g.kp) : "") + (useU ? cellT(UM[m], g.u) + tgC(g.u, g.up) : "") + "<td><b>" + (t ? lossT(t) : '<span class="mut">·</span>') + "</b></td>" + tgC(g.t, g.tp)
+        return '<tr><td class="l">' + esc(moLong(m)) + (PER[m] ? '<small class="perl">' + perLab(m) + "</small>" : "") + "</td>" + (useK ? cellT(KM[m], g.k) + tgC(g.k, g.kp) : "") + (useU ? cellT(UM[m], g.u) + tgC(g.u, g.up) : "") + "<td><b>" + (t ? lossT(t) : '<span class="mut">·</span>') + "</b></td>" + tgC(g.t, g.tp)
           + (SAL ? '<td class="mut">' + (SM[m] ? nf.format(Math.round(SM[m])) : "·") + "</td>" : "") + "<td>" + (SM[m] ? nf3.format(t / SM[m] * 100) + "%" : "·") + "</td>" + stC(t, g.t, useK ? KM[m] : 0, g.k, useU ? UM[m] : 0, g.u) + "</tr>"; }).join("")
     + '</tbody><tfoot><tr><td class="l">Total ' + M.length + " bulan</td>" + (useK ? "<td>" + lossT(kv) + "</td>" + tgC(TT.k, sv ? TT.k / sv * 100 : null) : "") + (useU ? "<td>" + lossT(uv) + "</td>" + tgC(TT.u, sv ? TT.u / sv * 100 : null) : "") + "<td>" + lossT(tv) + "</td>" + tgC(TT.t, sv ? TT.t / sv * 100 : null)
     + (SAL ? "<td>" + nf.format(Math.round(sv)) + "</td>" : "") + "<td>" + (sv ? nf3.format(tv / sv * 100) + "%" : "·") + "</td>" + stC(tv, TT.t, useK ? kv : 0, TT.k, useU ? uv : 0, TT.u) + "</tr>"
@@ -1137,7 +1145,39 @@ function renderShr() {
       + (DL.slice(0, lim).map(function (x) { return '<tr><td class="l">' + dl(x.d) + '</td><td class="l">' + esc(x.id) + '</td><td class="wr">' + esc(x.cat) + '</td><td class="wr">' + esc(x.mb) + '</td><td class="l"><b>' + esc(x.no) + '</b></td><td class="nm">' + esc(x.nm) + "</td><td>" + n1(x.q) + '</td><td class="l">' + esc(x.u) + "</td><td>" + n0(x.uc) + "</td><td>" + lossT(x.loss) + '</td><td class="l">' + esc(x.rs) + '</td><td class="wr">' + esc(x.rk) + '</td><td class="l">' + esc(x.by) + "</td></tr>"; }).join("") || '<tr><td class="l mut" colspan="13">Tidak ada baris.</td></tr>')
       + "</tbody></table></div>" + (DL.length > lim ? '<div class="row nocap" style="margin-top:8px"><span class="sub">Menampilkan ' + n0(lim) + " dari " + n0(DL.length) + ' baris (Download Excel berisi semua)</span><button class="btn" id="sh-all" type="button">Tampilkan semua</button></div>' : "") + "</div>";
   }
-  $("p-shr").innerHTML = h + tgtCard(M) + ulCard();
+  $("p-shr").innerHTML = h + perCard(MO) + tgtCard(M) + ulCard();
+}
+/* kartu setting periode bulan */
+function perCard(MO) {
+  var all = {}; MO.forEach(function (m) { all[m] = 1; }); Object.keys(PER).forEach(function (m) { all[m] = 1; }); var MM = Object.keys(all).sort().reverse();
+  var xv = sumBy(BRKX, function (x) { return x.loss; }), xd = {}; BRKX.forEach(function (x) { xd[x.d] = 1; }); var xds = Object.keys(xd).sort();
+  var t = new Date(), m0 = t.getFullYear() + "-" + p2(t.getMonth() + 1);
+  return '<div class="card" id="card-per"><div class="cardh"><div><h2>Periode Bulan · setting tanggal</h2><p class="note">Atur tanggal mulai–akhir untuk tiap bulan (contoh November = 26 Okt 2026 – 28 Nov 2026). Breakage dan Sales dihitung masuk bulan sesuai periodenya. Satu tanggal hanya boleh dipakai satu periode. Bulan yang dikosongkan memakai tanggal kalender (1 – akhir bulan), tanpa tanggal yang sudah dipakai periode lain. Unknown Loss tetap mengikuti bulan yang diinput.</p></div>' + capBtn("card-per") + "</div>"
+    + (BRKX.length ? '<div class="lockmsg" style="margin-bottom:10px">⚠ ' + n0(BRKX.length) + " baris breakage (" + rpF(xv) + ") tanggal " + esc(xds.length > 4 ? dShort(xds[0]) + " … " + dShort(xds[xds.length - 1]) + " (" + xds.length + " tanggal)" : xds.map(dShort).join(", ")) + " tidak masuk periode mana pun, jadi tidak dihitung. Atur periode bulan sebelum/sesudahnya agar tanggal ini tercakup.</div>" : "")
+    + '<div class="fbar nocap"><label class="sub" style="display:flex;flex-direction:column;gap:2px">Tambah bulan<input type="month" id="per-mo" value="' + m0 + '"></label><button class="btn" type="button" id="per-add">+ Tambah bulan</button><span class="sub">Kosongkan kedua tanggal untuk kembali ke tanggal kalender.</span></div>'
+    + '<div class="tw"><table class="shmt tgt"><thead><tr><th class="l">Bulan</th><th class="l">Tanggal mulai</th><th class="l">Tanggal akhir</th><th>Jumlah hari</th><th class="l">Keterangan</th></tr></thead><tbody>'
+    + MM.map(function (m) { var x = PER[m] || {}, n = x.s ? Math.round((Date.parse(x.e) - Date.parse(x.s)) / 864e5) + 1 : null;
+        return '<tr><td class="l">' + esc(moLong(m)) + '</td><td class="l"><input type="date" data-perm="' + m + '" data-perf="s" value="' + (x.s || "") + '" style="width:150px;text-align:left"></td><td class="l"><input type="date" data-perm="' + m + '" data-perf="e" value="' + (x.e || "") + '" style="width:150px;text-align:left"></td><td>' + (n || '<span class="mut">·</span>') + '</td><td class="l sub">' + (x.s ? "Periode custom" : "Tanggal kalender") + "</td></tr>"; }).join("")
+    + '</tbody></table></div><div class="row nocap" style="justify-content:flex-start;margin-top:10px"><button class="btn primary" type="button" id="per-sv">Simpan periode</button><span class="sub" id="per-st"></span></div></div>';
+}
+function perSave(extra) {
+  var d = {}, bad = "";
+  document.querySelectorAll("[data-perm]").forEach(function (el) { var m = el.getAttribute("data-perm"); (d[m] = d[m] || {})[el.getAttribute("data-perf")] = el.value; });
+  if (extra && !d[extra]) d[extra] = {s: "", e: ""};
+  var L = [];
+  Object.keys(d).sort().forEach(function (m) { var x = d[m]; if (!x.s && !x.e) { delete d[m]; return; }
+    if (!x.s || !x.e) { bad = bad || moLong(m) + ": isi tanggal mulai dan tanggal akhir (atau kosongkan keduanya)."; return; }
+    if (x.s > x.e) { bad = bad || moLong(m) + ": tanggal mulai harus sebelum tanggal akhir."; return; }
+    L.push({m: m, s: x.s, e: x.e}); });
+  L.sort(function (a, b) { return a.s < b.s ? -1 : 1; });
+  for (var i = 1; i < L.length && !bad; i++) if (L[i].s <= L[i - 1].e) bad = "Periode " + moLong(L[i - 1].m) + " (" + dShort(L[i - 1].s) + " – " + dShort(L[i - 1].e) + ") bentrok dengan " + moLong(L[i].m) + " (" + dShort(L[i].s) + " – " + dShort(L[i].e) + "). Satu tanggal hanya boleh dipakai satu periode.";
+  if (bad) { msg("✕ " + esc(bad), "err"); return; }
+  var np = {}; L.forEach(function (x) { np[x.m] = {s: x.s, e: x.e}; });
+  var old = PER; PER = np; BRKR = null;
+  if (!ONLINE) { localPut(); render(); msg("✓ Periode bulan disimpan di browser ini.", "ok"); return; }
+  $("per-sv").disabled = true;
+  rpc("inv_put", {p_pin: PIN, p_docs: [{coll: "per", id: "set", data: {p: PER, upAt: new Date().toISOString()}}]}).then(function () { return sync(true); }).then(function () { BRKR = null; render(); msg("✓ Periode bulan tersimpan online. Semua komputer memakai periode ini.", "ok"); })
+    .catch(function (e) { PER = old; BRKR = null; render(); msg("✕ Gagal menyimpan periode: " + esc(e.message), "err"); });
 }
 /* target shrinkage: % dari Sales per bulan, input manual (default + per bulan) */
 function tgtNorm(d) { d = d || {}; var o = {k: d.k == null || d.k === "" ? null : +d.k, u: d.u == null || d.u === "" ? null : +d.u, mo: {}};
@@ -1233,6 +1273,8 @@ document.addEventListener("click", function (e) {
   if (id2 === "sh-xl") { shXL(); return; }
   if (id2 === "ul-add") { ulAdd(); return; }
   if (id2 === "tg-sv") { tgtSave(); return; }
+  if (id2 === "per-sv") { perSave(); return; }
+  if (id2 === "per-add") { var pm = $("per-mo").value; if (!/^\d{4}-\d{2}$/.test(pm)) return; if (!document.querySelector('[data-perm="' + pm + '"]')) { var tb = document.querySelector("#card-per tbody"), tr = document.createElement("tr"); tr.innerHTML = '<td class="l">' + esc(moLong(pm)) + '</td><td class="l"><input type="date" data-perm="' + pm + '" data-perf="s" style="width:150px;text-align:left"></td><td class="l"><input type="date" data-perm="' + pm + '" data-perf="e" style="width:150px;text-align:left"></td><td></td><td class="l sub">Baru, isi tanggal lalu Simpan</td>'; tb.insertBefore(tr, tb.firstChild); } var f0 = document.querySelector('[data-perm="' + pm + '"][data-perf="s"]'); if (f0) f0.focus(); return; }
   if (id2 === "ul-pin") { askPin("PIN diperlukan untuk input Unknown Loss.", render); return; }
   if (id2 === "ul-tpl") { ulTpl(); return; }
   if (id2 === "ul-up") { $("ul-file").click(); return; }
@@ -1312,7 +1354,7 @@ if (ONLINE) {
 if (!ONLINE) {
   $("d-where").textContent = "Versi lokal: data tersimpan di file ini dan di browser ini saja. Upload baru akan menggantikan data bawaan di browser ini.";
   SYNC.first = true; $("meta").textContent = "Memuat data…";
-  localGet().then(function (L) { var src = L && (L.stock || L.repl || L.brk || L.sales || (L.ul && L.ul.length)) ? L : SEED; if (src) { STK = src.stock || null; RPL = src.repl || null; ABC = src.abcd || (SEED && SEED.abcd) || null; PLN = src.plano || (SEED && SEED.plano) || null; SAL = src.sales || (SEED && SEED.sales) || null; BRK = src.brk || (SEED && SEED.brk) || null; UL = src.ul || (SEED && SEED.ul) || []; TGT = tgtNorm(src.tgt || (SEED && SEED.tgt)); HIST = src.hist || {}; } build();
+  localGet().then(function (L) { var src = L && (L.stock || L.repl || L.brk || L.sales || (L.ul && L.ul.length)) ? L : SEED; if (src) { STK = src.stock || null; RPL = src.repl || null; ABC = src.abcd || (SEED && SEED.abcd) || null; PLN = src.plano || (SEED && SEED.plano) || null; SAL = src.sales || (SEED && SEED.sales) || null; BRK = src.brk || (SEED && SEED.brk) || null; UL = src.ul || (SEED && SEED.ul) || []; TGT = tgtNorm(src.tgt || (SEED && SEED.tgt)); PER = perNorm(src.per || (SEED && SEED.per)); HIST = src.hist || {}; } build();
     if (src && !Object.keys(HIST).length && ITEMS.length) { var H = summary(); HIST[H.date] = H; } render(); });
 }
 window.__inv = {sniff: sniff, parseBrk: parseBrk, parseABCD: parseABCD, items: function () { return ITEMS; }};
