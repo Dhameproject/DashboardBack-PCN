@@ -116,7 +116,11 @@ tfoot td{position:sticky;bottom:0;background:#f4f7fb;font-weight:800;border-top:
 .vlab{display:flex;gap:4px;padding:3px 4px 0}.vlab span{flex:1;text-align:center;font-size:10px;color:var(--fg3);min-width:0;overflow:hidden;white-space:nowrap}
 .tip{position:fixed;z-index:99;pointer-events:none;background:#14212e;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;max-width:280px}
 .srcrow{margin:14px 0 0}
-.sgrp{display:grid;grid-template-columns:2fr 2fr 3fr;gap:12px;border-radius:16px}
+.lchips{display:flex;flex-wrap:wrap;gap:4px;max-width:640px}
+.lchip{display:inline-block;padding:2px 7px;border-radius:6px;background:#fdecea;border:1px solid #f5c6c0;color:#9b2c1f;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;white-space:nowrap;line-height:1.5}
+a.lchip.more{background:#fff;border-color:var(--line);color:var(--brand,#0b5e63);text-decoration:none;cursor:pointer}a.lchip.more:hover{background:#eef4f6}
+.lcok{display:inline-block;padding:2px 9px;border-radius:6px;background:#e6f4ea;color:#1d7a45;font-size:11.5px;font-weight:700}
+.sgrp{display:grid;grid-template-columns:2fr 3fr 3fr;gap:12px;border-radius:16px}
 .sgrp-c{border:1px solid var(--line);border-radius:14px;background:#f6f9fc;padding:10px;min-width:0}
 .sgh{margin:0 2px 8px}
 .sgt{font-size:13px;font-weight:800;color:var(--navy)}
@@ -170,14 +174,14 @@ tfoot td{position:sticky;bottom:0;background:#f4f7fb;font-weight:800;border-top:
   <section class="srcrow" id="srcRow">
     <div class="sgrp">
       <div class="sgrp-c" data-g="ak"><div class="sgh"><div class="sgt">Tools Analisa Akurasi</div></div><div class="srcs n2" id="srcG_ak"></div></div>
-      <div class="sgrp-c" data-g="cc"><div class="sgh"><div class="sgt">Tools Cycle Count</div></div><div class="srcs n2" id="srcG_cc"></div></div>
+      <div class="sgrp-c" data-g="cc"><div class="sgh"><div class="sgt">Tools Cycle Count</div></div><div class="srcs n3" id="srcG_cc"></div></div>
       <div class="sgrp-c" data-g="mv"><div class="sgh"><div class="sgt">Tools Movement</div></div><div class="srcs n3" id="srcG_mv"></div></div>
     </div>
     <div class="uplbox" id="drop">
       <label class="btn pri">⬆ Upload Data<input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden></label>
       <button class="btn" id="btnPin" type="button" hidden>🔒 PIN edit</button>
       <span class="cst" id="cloudSt" hidden></span>
-      <span class="hint" style="margin:0">Bisa pilih beberapa file sekaligus: Report Stock WMS vs NAV, Stock Warehouse By Location, Update Location Status, Cycle Count Summary, Sales By Salesperson (CSV), Nota Penjualan By NAV, Report Stock Movement. Jenis file dikenali otomatis. Data lama diganti, kecuali Cycle Count yang disimpan &amp; ditambah (tanggal di periode file baru diganti). Bisa juga tarik file ke sini.</span>
+      <span class="hint" style="margin:0">Bisa pilih beberapa file sekaligus: Report Stock WMS vs NAV, Stock Warehouse By Location, Update Location Status, Cycle Count Summary, Sales By Salesperson (CSV), Nota Penjualan By NAV, Report Stock Movement, PIC Lokasi (kolom PIC LOKASI, NAMA, Jabatan). Jenis file dikenali otomatis. Data lama diganti, kecuali Cycle Count yang disimpan &amp; ditambah (tanggal di periode file baru diganti) dan PIC Lokasi (lokasi yang sudah ada diperbarui PIC-nya, lokasi baru ditambahkan). Bisa juga tarik file ke sini.</span>
       <div class="msg" id="msg"></div>
     </div>
   </section>
@@ -273,7 +277,8 @@ tfoot td{position:sticky;bottom:0;background:#f4f7fb;font-weight:800;border-top:
         <label>Status<select id="lSt"><option value="">Semua</option><option value="Active">Active</option><option value="Hold">Hold</option></select></label>
         <label>Isi<select id="lIsi"><option value="">Semua</option><option value="1">Berisi stok</option><option value="0">Kosong</option></select></label>
         <label>Cycle count<select id="lCc"><option value="">Semua</option><option value="yes">Sudah di-CC</option><option value="no">Belum di-CC</option></select></label>
-        <label>Cari<input type="search" id="lQ" placeholder="Lokasi, user…"></label>
+        <label>PIC Lokasi<select id="lPic"></select></label>
+        <label>Cari<input type="search" id="lQ" placeholder="Lokasi, user, PIC…"></label>
       </div>
       <div class="tbar"><div class="info" id="lInfo"></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="lXls">⬇ Unduh Excel</button><div class="pager"><button class="btn" id="lPrev">‹</button><span id="lPg"></span><button class="btn" id="lNext">›</button></div></div></div>
       <div class="tw"><table id="tLoc"></table></div>
@@ -361,6 +366,12 @@ tfoot td{position:sticky;bottom:0;background:#f4f7fb;font-weight:800;border-top:
         <p class="hint">PIC = Assigned User di Cycle Count Summary. Akurasi = lokasi HIT ÷ lokasi yang dihitung.</p>
         <div class="tw fit"><table id="tUser"></table></div>
       </div>
+    </div>
+    <div class="card" style="margin-top:14px" id="cPic">
+      <h2>Monitoring PIC Lokasi</h2>
+      <p class="hint">PIC Lokasi dari file <b>PIC Lokasi</b> (input manual: PIC LOKASI, NAMA, Jabatan). Dihitung untuk lokasi <b>Active</b> milik PIC dalam periode cycle count terpilih. <b>Sudah CC</b> = lokasi yang task-nya DONE (HIT + MISS); <b>Belum CC</b> = lokasi PIC yang belum di-cycle count; <b>Akurasi</b> = HIT ÷ Sudah CC. <b>Lokasi belum CC</b> = daftar lokasi PIC yang belum di-cycle count dalam periode. Klik angka untuk lihat daftar lokasinya.</p>
+      <div class="flt" style="margin:0 0 10px"><label>Jabatan<select id="picJb"></select></label></div>
+      <div class="tw fit"><table id="tPic"></table></div>
     </div>
     <div class="card" style="margin-top:14px">
       <h2>Task belum selesai</h2>
@@ -559,10 +570,18 @@ var P = (function () {
     var nf = rows.filter(function (x) { return x[4]; }).length;
     return {kind: "mv", rows: rows, info: {pulled: pulled(t), from: per ? per[1] : "", to: per ? per[2] : "", noFrom: rows.length > 0 && nf === 0}};
   }
-  function detect(aoa) { return wn(aoa) || cc(aoa) || sp(aoa) || mv(aoa) || nt(aoa) || ls(aoa) || bl(aoa); }
+  /* 8. PIC Lokasi (master manual: PIC LOKASI | NAMA | Jabatan) */
+  function pic(aoa) {
+    var H = findHead(aoa, ["PIC LOKASI", "NAMA"]); if (!H) return null;
+    var h = H.h, c = function (n) { return col(h, n); }, C = {loc: c("PIC LOKASI"), nm: c("NAMA"), jb: h.indexOf("jabatan")};
+    var rows = [], seen = {};
+    for (var j = H.i + 1; j < aoa.length; j++) { var r = aoa[j] || [], loc = norm(r[C.loc]).toUpperCase(), nm = norm(r[C.nm]).toUpperCase(); if (!loc || !nm) continue; if (seen[loc] != null) { rows[seen[loc]] = [loc, nm, C.jb >= 0 ? norm(r[C.jb]) : ""]; continue; } seen[loc] = rows.length; rows.push([loc, nm, C.jb >= 0 ? norm(r[C.jb]) : ""]); }
+    return {kind: "pic", rows: rows, info: {pulled: ""}};
+  }
+  function detect(aoa) { return pic(aoa) || wn(aoa) || cc(aoa) || sp(aoa) || mv(aoa) || nt(aoa) || ls(aoa) || bl(aoa); }
   /* CSV ; (Sales by Salesperson) -> array of arrays */
   function csv(text) { var sep = (text.split(/\r?\n/).slice(0, 12).join("\n").match(/;/g) || []).length > 3 ? ";" : ","; return text.split(/\r?\n/).map(function (ln) { return ln.split(sep); }); }
-  return {detect: detect, csv: csv, wn: wn, bl: bl, ls: ls, cc: cc, sp: sp, nt: nt, mv: mv, norm: norm, num: num, iso: iso};
+  return {detect: detect, csv: csv, pic: pic, wn: wn, bl: bl, ls: ls, cc: cc, sp: sp, nt: nt, mv: mv, norm: norm, num: num, iso: iso};
 })();
 if (typeof module !== "undefined") module.exports = P;
 
@@ -589,7 +608,7 @@ if (typeof module !== "undefined") module.exports = P;
 
   /* ---------- database online (Supabase): semua perangkat melihat data yang sama; simpan wajib PIN (dicek di server) ---------- */
   var CLOUD = {url: "https://ctwjclurphkeebxnqhsx.supabase.co", key: "sb_publishable_q58rSp6qPd0OtfMCmdACrg_P2KTtfuY"}, PIN = "", pinWait = null, CHUNK = 3000;
-  var KINDS = ["wn", "bl", "ls", "cc", "sp", "nt", "mv"];
+  var KINDS = ["wn", "bl", "ls", "cc", "sp", "nt", "mv", "pic"];
   function cst(t, c) { var e = $("cloudSt"); if (!e) return; e.hidden = !t; e.textContent = t || ""; e.className = "cst" + (c ? " " + c : ""); }
   function sbH() { return {apikey: CLOUD.key, Authorization: "Bearer " + CLOUD.key, "Content-Type": "application/json"}; }
   function sbErr(r) { return r.text().then(function (t) { var m = ""; try { var j = JSON.parse(t); m = j.message || j.hint || ""; } catch (x) {} var pin = /PIN salah/i.test(m), e = new Error(pin ? "PIN salah" : /does not exist|schema cache|PGRST20|akr_put|akr_docs/i.test(m) ? "database belum disiapkan (jalankan setup_supabase_akurasi_wms_nav.sql di Supabase)" : m || ("HTTP " + r.status)); e.code = pin ? "pin" : "http"; throw e; }); }
@@ -599,6 +618,7 @@ if (typeof module !== "undefined") module.exports = P;
   try { PIN = sessionStorage.getItem("akr_pin") || localStorage.getItem("akr_pin") || ""; } catch (e) {}
   function pinUI() { var b = $("btnPin"); if (!b) return; b.hidden = false; b.textContent = PIN ? "🔓 Mode edit · Kunci" : "🔒 PIN edit"; }
   function setPin(p, rem) { PIN = p || ""; try { if (PIN) { sessionStorage.setItem("akr_pin", PIN); if (rem) localStorage.setItem("akr_pin", PIN); else localStorage.removeItem("akr_pin"); } else { sessionStorage.removeItem("akr_pin"); localStorage.removeItem("akr_pin"); } } catch (e) {} pinUI(); }
+  var PICJB = "";
   var ADJOK = false; try { ADJOK = sessionStorage.getItem("akr_adj_ok") === "1"; } catch (e) {}
   function adjUnlock(on) { ADJOK = !!on; try { if (on) sessionStorage.setItem("akr_adj_ok", "1"); else sessionStorage.removeItem("akr_adj_ok"); } catch (e) {} var t = $("tabAdj"); if (t) t.hidden = !ADJOK; if (ADJOK && typeof showTab === "function") showTab("adj"); else if (!ADJOK && TAB === "adj") showTab("sum"); }
   var PINMODE = "edit";
@@ -660,7 +680,8 @@ if (typeof module !== "undefined") module.exports = P;
       o.soh += r[5]; o.av += r[6]; o.tp += r[7]; o.lots++; if (r[8] && (!o.rd || r[8] < o.rd)) o.rd = r[8]; });
     /* cycle count */
     var lines = cc.map(function (r) { return {tk: r[0], st: r[1], pd: r[2], ext: r[3], loc: r[4], it: r[5], nm: r[6], cat: r[7], uom: r[8], qs: r[9], qc: r[10], mt: r[11], au: r[12], cb: r[13]}; });
-    M = {locRes: {}, items: items, byIt: byIt, names: names, locInfo: locInfo, itLocs: itLocs, locItems: locItems, lines: lines, ccLoc: {}, ccIt: {}};
+    var picM = {}; (RAW.pic ? RAW.pic.rows : []).forEach(function (r) { picM[r[0]] = {nm: r[1], jb: r[2]}; });
+    M = {pic: picM, locRes: {}, items: items, byIt: byIt, names: names, locInfo: locInfo, itLocs: itLocs, locItems: locItems, lines: lines, ccLoc: {}, ccIt: {}};
     items.forEach(function (o) { var L = (itLocs[o.it] || []).filter(function (x) { return x.soh; }); o.locs = L; o.locTxt = L.map(function (x) { return x.loc + " (" + fn(x.soh) + ")"; }).join(", ");
       o.hay = (o.it + " " + o.nm + " " + o.bc + " " + o.br + " " + o.locTxt).toLowerCase(); });
     ccDefault(); ccRecalc();
@@ -866,10 +887,11 @@ if (typeof module !== "undefined") module.exports = P;
   $("nXls").onclick = function () { xls("Selisih_Tanpa_Lokasi_WMS", ["Item No", "Item Name", "Category", "Brand", "Stock WMS", "Stock NAV", "Ending WMS", "Ending NAV", "Selisih", "Status", "Last Adj"], NCUR.map(function (o) { return [o.it, o.nm, o.cat, o.br, o.w, o.n, o.ew, o.en, o.sel, o.st, o.la]; })); };
 
   /* ---------- LOKASI ---------- */
-  var LF = {z: "", zid: "", res: "", st: "", isi: "", cc: "", q: ""}, LS2 = {k: "loc", d: 1}, LP = 0, LCUR = [];
-  function locRows() { return Object.keys(M.locInfo).map(function (k) { var a = M.locInfo[k], c = M.ccLoc[k]; a.isi = a.ci > 0 || a.soh > 0; a.res = M.locRes[k] || ""; a.cc = c ? c.last : ""; a.ccn = c ? c.n : 0; a.ccnm = c ? c.nm : 0; a.hay = (a.loc + " " + a.zn + " " + a.us).toLowerCase(); return a; }); }
+  var LF = {z: "", zid: "", res: "", st: "", isi: "", cc: "", q: "", pic: ""}, LS2 = {k: "loc", d: 1}, LP = 0, LCUR = [];
+  function locRows() { return Object.keys(M.locInfo).map(function (k) { var a = M.locInfo[k], c = M.ccLoc[k]; a.isi = a.ci > 0 || a.soh > 0; a.res = M.locRes[k] || ""; a.cc = c ? c.last : ""; a.ccn = c ? c.n : 0; a.ccnm = c ? c.nm : 0; var pp = M.pic[k]; a.pic = pp ? pp.nm : ""; a.hay = (a.loc + " " + a.zn + " " + a.us + " " + a.pic).toLowerCase(); return a; }); }
   var LCOL = [
     {k: "loc", l: "Lokasi", f: function (a) { return el("b", null, a.loc); }, v: function (a) { return a.loc; }},
+    {k: "pic", l: "PIC Lokasi", v: function (a) { return a.pic; }, f: function (a) { return a.pic ? el("b", null, a.pic) : el("span", {cls: "muted"}, "–"); }},
     {k: "zn", l: "Zone", f: function (a) { return a.zn; }},
     {k: "ty", l: "Tipe", f: function (a) { return a.ty; }},
     {k: "st", l: "Status", f: function (a) { return el("span", {cls: "pill " + (a.st === "Active" ? "g" : "o")}, a.st); }, v: function (a) { return a.st; }},
@@ -884,7 +906,7 @@ if (typeof module !== "undefined") module.exports = P;
     var all = locRows(), act = all.filter(function (a) { return a.st === "Active"; }), isiA = act.filter(function (a) { return a.isi; }), ccA = isiA.filter(function (a) { return a.cc; });
     var k = $("locKpi"); k.innerHTML = "";
     function kp(cls, l, v, s, go) { var b = el(go ? "button" : "div", {cls: "kpi " + cls}); if (go) { b.type = "button"; b.onclick = go; } b.appendChild(el("div", {cls: "l"}, l)); b.appendChild(el("div", {cls: "v"}, v)); if (s) b.appendChild(el("div", {cls: "s"}, s)); k.appendChild(b); }
-    kp("", "Total lokasi", fn(all.length), "di Report Update Location Status", function () { LF = {z: "", zid: "", res: "", st: "", isi: "", cc: "", q: ""}; renderLoc(); });
+    kp("", "Total lokasi", fn(all.length), "di Report Update Location Status", function () { LF = {z: "", zid: "", res: "", st: "", isi: "", cc: "", q: "", pic: ""}; renderLoc(); });
     kp("hit", "Active", fn(act.length), pct(act.length, all.length), function () { LF.st = "Active"; LP = 0; renderLoc(); });
     kp("over", "Hold", fn(all.length - act.length), "tidak bisa dipakai", function () { LF.st = "Hold"; LP = 0; renderLoc(); });
     kp("", "Aktif berisi stok", fn(isiA.length), fn(act.length - isiA.length) + " lokasi aktif kosong", function () { LF.st = "Active"; LF.isi = "1"; LP = 0; renderLoc(); });
@@ -899,10 +921,11 @@ if (typeof module !== "undefined") module.exports = P;
     ], zr, {onRow: function (r) { LF.z = r.z; LP = 0; renderLoc(); }, foot: ["Total", fn(all.length), fn(act.length), fn(all.length - act.length), fn(isiA.length), fn(act.length - isiA.length), fn(ccA.length), pct(ccA.length, isiA.length), ""]});
     var zs = {}; all.forEach(function (a) { zs[a.zn] = (zs[a.zn] || 0) + 1; }); fill($("lZone"), Object.keys(zs).sort().map(function (z) { return [z, z + " (" + fn(zs[z]) + ")"]; }), LF.z);
     var zc = {}; all.forEach(function (a) { if (a.z) zc[a.z] = (zc[a.z] || 0) + 1; }); var cs = $("lCat"); cs.innerHTML = ""; cs.appendChild(el("option", {value: ""}, "Semua")); cs.appendChild(el("option", {value: "__CAT__"}, "Semua category Akurasi")); cs.appendChild(el("option", {value: "__TOP__"}, "Topper (non-Warehouse)")); cs.appendChild(el("option", {value: "__WH__"}, "Warehouse")); Object.keys(zc).sort().forEach(function (z) { cs.appendChild(el("option", {value: z}, z + " (" + fn(zc[z]) + ")")); }); cs.value = LF.zid;
+    var pcs = {}; all.forEach(function (a) { if (a.pic) pcs[a.pic] = (pcs[a.pic] || 0) + 1; }); var ps = $("lPic"); ps.innerHTML = ""; ps.appendChild(el("option", {value: ""}, "Semua")); ps.appendChild(el("option", {value: "__NONE__"}, "Belum ada PIC")); Object.keys(pcs).sort().forEach(function (p) { ps.appendChild(el("option", {value: p}, p + " (" + fn(pcs[p]) + ")")); }); ps.value = LF.pic || "";
     $("lRes").value = LF.res;
     $("lSt").value = LF.st; $("lIsi").value = LF.isi; $("lCc").value = LF.cc; if (document.activeElement !== $("lQ")) $("lQ").value = LF.q;
     var q = LF.q.toLowerCase().split(/\s+/).filter(Boolean);
-    var R = all.filter(function (a) { var zu = (a.z || "").toUpperCase(), wz = /^WAREHOUSE/.test(zu); if (LF.zid === "__CAT__" ? EXC[zu] : LF.zid === "__TOP__" ? (EXC[zu] || wz || !zu) : LF.zid === "__WH__" ? !wz : LF.zid && a.z !== LF.zid) return false; if (LF.res === "CC" ? !a.res : LF.res === "NP" ? a.res : LF.res && a.res !== LF.res) return false; if (LF.z && a.zn !== LF.z) return false; if (LF.st && a.st !== LF.st) return false; if (LF.isi === "1" && !a.isi) return false; if (LF.isi === "0" && a.isi) return false; if (LF.cc === "yes" && !a.cc) return false; if (LF.cc === "no" && a.cc) return false; for (var i = 0; i < q.length; i++) if (a.hay.indexOf(q[i]) < 0) return false; return true; });
+    var R = all.filter(function (a) { var zu = (a.z || "").toUpperCase(), wz = /^WAREHOUSE/.test(zu); if (LF.zid === "__CAT__" ? EXC[zu] : LF.zid === "__TOP__" ? (EXC[zu] || wz || !zu) : LF.zid === "__WH__" ? !wz : LF.zid && a.z !== LF.zid) return false; if (LF.res === "CC" ? !a.res : LF.res === "NP" ? a.res : LF.res && a.res !== LF.res) return false; if (LF.z && a.zn !== LF.z) return false; if (LF.pic && (LF.pic === "__NONE__" ? a.pic : a.pic !== LF.pic)) return false; if (LF.st && a.st !== LF.st) return false; if (LF.isi === "1" && !a.isi) return false; if (LF.isi === "0" && a.isi) return false; if (LF.cc === "yes" && !a.cc) return false; if (LF.cc === "no" && a.cc) return false; for (var i = 0; i < q.length; i++) if (a.hay.indexOf(q[i]) < 0) return false; return true; });
     R.sort(sorter(LCOL, LS2)); LCUR = R;
     var pages = Math.max(1, Math.ceil(R.length / IPS)); if (LP >= pages) LP = pages - 1;
     $("lInfo").textContent = fn(R.length) + " lokasi"; $("lPg").textContent = (LP + 1) + " / " + pages; $("lPrev").disabled = LP <= 0; $("lNext").disabled = LP >= pages - 1;
@@ -911,12 +934,13 @@ if (typeof module !== "undefined") module.exports = P;
   $("lCat").onchange = function () { LF.zid = this.value; LP = 0; renderLoc(); };
   $("lRes").onchange = function () { LF.res = this.value; LP = 0; renderLoc(); };
   $("lZone").onchange = function () { LF.z = this.value; LP = 0; renderLoc(); };
+  $("lPic").onchange = function () { LF.pic = this.value; LP = 0; renderLoc(); };
   $("lSt").onchange = function () { LF.st = this.value; LP = 0; renderLoc(); };
   $("lIsi").onchange = function () { LF.isi = this.value; LP = 0; renderLoc(); };
   $("lCc").onchange = function () { LF.cc = this.value; LP = 0; renderLoc(); };
   $("lQ").addEventListener("input", function () { LF.q = this.value; LP = 0; renderLoc(); });
   $("lPrev").onclick = function () { LP--; renderLoc(); }; $("lNext").onclick = function () { LP++; renderLoc(); };
-  $("lXls").onclick = function () { xls("Lokasi_WMS", ["Lokasi", "Zone ID", "Zone", "Tipe", "Status", "Jumlah item", "Stock on hand", "Hasil CC", "CC terakhir", "Jumlah item CC", "Not matched", "Update terakhir", "Oleh"], LCUR.map(function (a) { return [a.loc, a.z, a.zn, a.ty, a.st, a.ci, a.soh, a.res || "Not Process", a.cc, a.ccn, a.ccnm, a.lm, a.us]; })); };
+  $("lXls").onclick = function () { xls("Lokasi_WMS", ["Lokasi", "PIC Lokasi", "Zone ID", "Zone", "Tipe", "Status", "Jumlah item", "Stock on hand", "Hasil CC", "CC terakhir", "Jumlah item CC", "Not matched", "Update terakhir", "Oleh"], LCUR.map(function (a) { return [a.loc, a.pic, a.z, a.zn, a.ty, a.st, a.ci, a.soh, a.res || "Not Process", a.cc, a.ccn, a.ccnm, a.lm, a.us]; })); };
 
   /* ---------- CYCLE COUNT ---------- */
   var EXC = {"TRANSIT": 1, "STORAGE": 1, "STAGING OUTBOUND": 1, "STAGING INBOUND": 1, "QUARANTINE": 1, "DISPLAY DETAIL": 1}; /* tidak ditampilkan di Akurasi Category */
@@ -927,7 +951,7 @@ if (typeof module !== "undefined") module.exports = P;
   }
   function goL(txt, zid, res, st, bold) { /* angka di Akurasi Category -> tab Lokasi dengan filter sesuai */
     var a = el("a", {href: "#loc", cls: "golink" + (bold ? " b" : ""), title: "Lihat detail lokasi"}, txt);
-    a.onclick = function (e) { e.preventDefault(); LF = {z: "", zid: zid, res: res || "", st: st || "", isi: "", cc: "", q: ""}; LP = 0; showTab("loc"); var t = $("tLoc"); if (t) setTimeout(function () { t.closest(".card").scrollIntoView({behavior: "smooth", block: "start"}); }, 30); };
+    a.onclick = function (e) { e.preventDefault(); LF = {z: "", zid: zid, res: res || "", st: st || "", isi: "", cc: "", q: "", pic: ""}; LP = 0; showTab("loc"); var t = $("tLoc"); if (t) setTimeout(function () { t.closest(".card").scrollIntoView({behavior: "smooth", block: "start"}); }, 30); };
     return a;
   }
   function renderCC() {
@@ -974,6 +998,38 @@ if (typeof module !== "undefined") module.exports = P;
     var ur = Object.keys(U).map(function (k) { var u = U[k], a = locAcc(u.ln); u.h = a.hit; u.m = a.miss; return u; }).sort(function (a, b) { return (b.h + b.m) - (a.h + a.m); });
     table($("tUser"), [{l: "PIC", f: function (r) { return r.u; }}, {l: "Task", n: 1, f: function (r) { return fn(Object.keys(r.tk).length); }}, {l: "Belum selesai", n: 1, f: function (r) { var n = Object.keys(r.open).length; return n ? fn(n) : "-"; }}, {l: "Lokasi", n: 1, f: function (r) { return fn(r.h + r.m); }}, {l: "MISS", n: 1, f: function (r) { return r.m ? fn(r.m) : "-"; }}, {l: "Akurasi", n: 1, f: function (r) { return pct(r.h, r.h + r.m); }}], ur);
     [].forEach.call($("tUser").querySelectorAll("thead th"), function (h) { var w = h.textContent.trim().split(/\s+/); if (w.length === 2) { h.innerHTML = esc(w[0]) + "<br>" + esc(w[1]); h.style.lineHeight = "1.25"; } h.style.textAlign = "center"; h.style.verticalAlign = "middle"; });
+    /* monitoring PIC Lokasi */
+    (function () {
+      var PM = M.pic || {}, hasPic = Object.keys(PM).length, by = {}, HL = !!Object.keys(M.locInfo).length;
+      $("cPic").hidden = false;
+      if (!hasPic) { $("tPic").innerHTML = '<tbody><tr><td class="empty">Belum ada data PIC Lokasi. Upload file PIC Lokasi (kolom PIC LOKASI, NAMA, Jabatan) di bagian Upload; template ada di kartu PIC Lokasi.</td></tr></tbody>'; return; }
+      var who = {}; done.forEach(function (l) { var w = who[l.loc] || (who[l.loc] = {}); w[l.au || "-"] = 1; });
+      function goP(txt, pic, res, cls) { var a = el("a", {href: "#loc", cls: "golink" + (cls ? " " + cls : ""), title: "Lihat daftar lokasi"}, txt); a.onclick = function (e) { e.preventDefault(); LF = {z: "", zid: "", res: res || "", st: HL ? "Active" : "", isi: "", cc: "", q: "", pic: pic}; LP = 0; showTab("loc"); var t = $("tLoc"); if (t) setTimeout(function () { t.closest(".card").scrollIntoView({behavior: "smooth", block: "start"}); }, 30); }; return a; }
+      function g(nm, jb) { return by[nm] || (by[nm] = {nm: nm, jb: jb || "", all: 0, l: 0, x: 0, h: 0, m: 0, u: {}, npl: []}); }
+      Object.keys(PM).forEach(function (loc) { var p = PM[loc], r = g(p.nm, p.jb), a = M.locInfo[loc]; r.all++; if (!r.jb && p.jb) r.jb = p.jb;
+        if (HL && !a) { r.x++; return; } if (HL && a.st !== "Active") return; r.l++; var res = M.locRes[loc]; if (res === "HIT") r.h++; else if (res === "MISS") r.m++; else r.npl.push(loc);
+        Object.keys(who[loc] || {}).forEach(function (u) { r.u[u] = (r.u[u] || 0) + 1; }); });
+      var rows = Object.keys(by).map(function (k) { var r = by[k]; r.np = Math.max(0, r.l - r.h - r.m); return r; }).sort(function (a, b) { return (b.np ? 1 : 0) - (a.np ? 1 : 0) || ((a.h + a.m) / (a.l || 1)) - ((b.h + b.m) / (b.l || 1)) || a.nm.localeCompare(b.nm); });
+      var jbs = {}; rows.forEach(function (r) { var j = r.jb || "(Tanpa jabatan)"; jbs[j] = (jbs[j] || 0) + 1; }); if (PICJB && !jbs[PICJB]) PICJB = "";
+      var js = $("picJb"); js.innerHTML = ""; js.appendChild(el("option", {value: ""}, "Semua jabatan")); Object.keys(jbs).sort().forEach(function (j) { js.appendChild(el("option", {value: j}, j + " (" + fn(jbs[j]) + " PIC)")); }); js.value = PICJB; js.onchange = function () { PICJB = this.value; renderCC(); };
+      if (PICJB) rows = rows.filter(function (r) { return (r.jb || "(Tanpa jabatan)") === PICJB; });
+      var T = {l: 0, h: 0, m: 0, np: 0, x: 0}; rows.forEach(function (r) { for (var f in T) T[f] += r[f]; });
+      var no = null; if (HL) { no = {nm: "__NONE__", l: 0, h: 0, m: 0, x: 0, u: {}, npl: []}; Object.keys(M.locInfo).forEach(function (k) { var a = M.locInfo[k]; if (a.st !== "Active" || PM[k] || EXC[(a.z || "").toUpperCase()]) return; no.l++; Object.keys(who[k] || {}).forEach(function (u) { no.u[u] = (no.u[u] || 0) + 1; }); var res = M.locRes[k]; if (res === "HIT") no.h++; else if (res === "MISS") no.m++; else no.npl.push(k); }); no.np = no.l - no.h - no.m; }
+      table($("tPic"), [
+        {l: "PIC", f: function (r) { var d = el("div"); d.appendChild(el("b", null, r.nm)); if (r.jb) d.appendChild(el("div", {cls: "muted small"}, r.jb)); return d; }},
+        {l: "Lokasi PIC", n: 1, f: function (r) { var d = el("span"); d.appendChild(goP(fn(r.l), r.nm, "")); if (r.x) d.appendChild(el("div", {cls: "muted small", title: "Lokasi di file PIC yang tidak ada di Report Update Location Status"}, "+" + fn(r.x) + " tdk ada di WMS")); return d; }},
+        {l: "Sudah CC", n: 1, f: function (r) { return r.h + r.m ? goP(fn(r.h + r.m), r.nm, "CC") : "0"; }},
+        {l: "HIT", n: 1, f: function (r) { return r.h ? goP(fn(r.h), r.nm, "HIT") : "-"; }},
+        {l: "MISS", n: 1, f: function (r) { return r.m ? goP(fn(r.m), r.nm, "MISS") : "-"; }},
+        {l: "Belum CC", n: 1, f: function (r) { if (!r.np) return "-"; var d = el("span"); d.appendChild(goP(fn(r.np), r.nm, "NP", "red")); d.appendChild(el("div", {cls: "muted small", style: "white-space:nowrap", title: "Agar selesai sampai " + fd(eom)}, Math.ceil(r.np / sisa) + " lok/hari")); return d; }},
+        {l: "Akurasi", n: 1, f: function (r) { return r.h + r.m ? el("b", {style: "color:" + ((r.h / (r.h + r.m)) >= 0.95 ? "#1d7a45" : "#c0392b")}, pct(r.h, r.h + r.m)) : el("span", {cls: "muted"}, "-"); }},
+        {l: "Status", f: function (r) { return !r.l ? el("span", {cls: "pill n"}, "Tidak ada lokasi aktif") : !r.np ? el("span", {cls: "pill g"}, "✓ Selesai") : r.h + r.m ? el("span", {cls: "pill o"}, "Berjalan") : el("span", {cls: "pill r"}, "Belum mulai"); }},
+        {l: "Lokasi belum CC", w: 1, f: function (r) { if (r.nm === "__NONE__") return el("span", {cls: "muted small"}, "–"); var L = (r.npl || []).slice().sort(), LIM = 24; if (!L.length) return el("span", {cls: "lcok"}, r.l ? "✓ Semua lokasi sudah CC" : "–"); var d = el("div", {cls: "lchips"}); L.slice(0, LIM).forEach(function (x) { d.appendChild(el("span", {cls: "lchip"}, x)); }); if (L.length > LIM) { var m = goP("+" + fn(L.length - LIM) + " lainnya", r.nm, "NP"); m.className = "lchip more"; d.appendChild(m); } return d; }}
+      ], rows.concat(no && no.l && !PICJB ? [no] : []), {rowCls: function (r) { return r.nm === "__NONE__" ? "subt" : ""; }, empty: "Belum ada data PIC Lokasi.",
+        foot: ["Total " + fn(rows.length) + " PIC" + (PICJB ? " · " + PICJB : ""), goP(fn(T.l), "", ""), fn(T.h + T.m), fn(T.h), fn(T.m), fn(T.np), pct(T.h, T.h + T.m), "", ""]});
+      var tr = $("tPic").querySelectorAll("tbody tr"), lastR = tr[tr.length - 1]; if (no && no.l && !PICJB && lastR) { var c0 = lastR.querySelector("td b"); if (c0) c0.textContent = "Lokasi aktif tanpa PIC"; }
+      [].forEach.call($("tPic").querySelectorAll("thead th"), function (h) { var w = h.textContent.trim().split(/\s+/); if (w.length === 2) { h.innerHTML = esc(w[0]) + "<br>" + esc(w[1]); h.style.lineHeight = "1.25"; } h.style.textAlign = "center"; h.style.verticalAlign = "middle"; });
+    })();
     var NM = done.filter(function (l) { return l.mt === 0; }).sort(function (a, b) { return b.pd < a.pd ? -1 : 1; });
     $("nmTog").textContent = ($("nmBox").hidden ? "▸ Tampilkan " : "▾ Sembunyikan ") + fn(NM.length) + " item Not Matched";
     table($("tNm"), [
@@ -1262,10 +1318,10 @@ if (typeof module !== "undefined") module.exports = P;
   };
 
   /* ---------- DATA & UPLOAD ---------- */
-  var KN = {wn: "Report Stock WMS vs NAV", bl: "Stock Warehouse By Location", ls: "Update Location Status", cc: "Cycle Count Summary", sp: "Sales Detail By Salesperson", nt: "Nota Penjualan By NAV", mv: "Report Stock Movement"};
-  var KT = {wn: "WMS vs NAV", bl: "Stok per Lokasi", ls: "Status Lokasi", cc: "Cycle Count", sp: "Sales Salesperson", nt: "Nota NAV", mv: "Stock Movement"};
+  var KN = {wn: "Report Stock WMS vs NAV", bl: "Stock Warehouse By Location", ls: "Update Location Status", cc: "Cycle Count Summary", sp: "Sales Detail By Salesperson", nt: "Nota Penjualan By NAV", mv: "Report Stock Movement", pic: "PIC Lokasi (input manual)"};
+  var KT = {wn: "WMS vs NAV", bl: "Stok per Lokasi", ls: "Status Lokasi", cc: "Cycle Count", sp: "Sales Salesperson", nt: "Nota NAV", mv: "Stock Movement", pic: "PIC Lokasi"};
   /* template kosong (hanya judul kolom) per report */
-  var TPL = {"wn": ["Site ID", "Site Name", "Region", "Category", "Brand", "Item Consign", "Item No", "Barcode No", "Item Name", "UOM", "STOCK WMS", "STOCK NAV", "Adj. Breakage Weekly", "OTS NP", "Failed Transfer Inbound", "Failed Transfer Outbound", "Unposted Sales Qty NAV", "ENDING STOCK WMS", "ENDING STOCK NAV", "SELISIH WMS VS NAV", "HIT/MISS", "Adjust Qty NAV", "Last Adj Posting Date"], "bl": ["Location Id", "Location Name", "Storage Location Id", "Zone Id", "Storage Location Active Status", "Item Category Description", "Item No", "Barcode No", "Item Description", "Base UOM", "Lot No", "Item Type", "Batch No", "Received Date", "Expired Date", "Stock On Hand Qty", "Available Qty", "To Be Picked Qty", "Picked Qty Base UOM"], "ls": ["Zone Id", "Zone Name", "Storage Location Id", "Storage Location Name", "Storage Location Active Status", "Storage Location Type Name", "Last Modified Date", "Audit User Name", "Length Capacity", "Width Capacity", "Height Capacity", "Weight Capacity", "Volume Capacity", "Count Of Item", "Sum Of Stock On Hand Qty", "Order No"], "cc": ["Location", "Remarks", "Task Order No.", "Task Status", "Planning Date", "Ext. Document No.", "Cycle Count Type", "Storage Location", "Item Number", "Item Description", "Item Category", "UOM", "Qty System", "Qty Counted", "Matched/Not Matched", "Assigned User", "Created By"], "mv": ["Date", "Time", "Barcode No", "Item No", "Item Description", "Base UOM", "Lot No", "Item Type", "Batch No", "From Storage Location", "To Storage Location", "Moved Qty", "Task", "Moving By User"], "nt": ["No.", "Order Date", "Promised Delivery Date", "Promised Payment Date", "Type", "Status", "Expired Date", "Receipt No.", "DP Receipt No.", "Actual DP Amount", "Transaction Amount", "Store No.", "Sell-to Customer No.", "Sell-to Customer Name", "Phone No.", "Cellular Phone", "No. Printed"], "sp": ["Receipt Date", "Store No", "Store Name", "Membercard No", "Membercard Schema", "Receipt No", "Item No", "Item Name", "Quantity", "Amount Inculde Sales", "Amount Exclude Sales", "Category", "Sub Category", "Function", "Sub Function", "Master Brand", "Brand", "Source Type Name", "Time", "Master Type Brand", "Salesperson ID", "Salesperson Name", "Nota Penjualan No"]};
+  var TPL = {"pic": ["PIC LOKASI", "NAMA", "Jabatan"], "wn": ["Site ID", "Site Name", "Region", "Category", "Brand", "Item Consign", "Item No", "Barcode No", "Item Name", "UOM", "STOCK WMS", "STOCK NAV", "Adj. Breakage Weekly", "OTS NP", "Failed Transfer Inbound", "Failed Transfer Outbound", "Unposted Sales Qty NAV", "ENDING STOCK WMS", "ENDING STOCK NAV", "SELISIH WMS VS NAV", "HIT/MISS", "Adjust Qty NAV", "Last Adj Posting Date"], "bl": ["Location Id", "Location Name", "Storage Location Id", "Zone Id", "Storage Location Active Status", "Item Category Description", "Item No", "Barcode No", "Item Description", "Base UOM", "Lot No", "Item Type", "Batch No", "Received Date", "Expired Date", "Stock On Hand Qty", "Available Qty", "To Be Picked Qty", "Picked Qty Base UOM"], "ls": ["Zone Id", "Zone Name", "Storage Location Id", "Storage Location Name", "Storage Location Active Status", "Storage Location Type Name", "Last Modified Date", "Audit User Name", "Length Capacity", "Width Capacity", "Height Capacity", "Weight Capacity", "Volume Capacity", "Count Of Item", "Sum Of Stock On Hand Qty", "Order No"], "cc": ["Location", "Remarks", "Task Order No.", "Task Status", "Planning Date", "Ext. Document No.", "Cycle Count Type", "Storage Location", "Item Number", "Item Description", "Item Category", "UOM", "Qty System", "Qty Counted", "Matched/Not Matched", "Assigned User", "Created By"], "mv": ["Date", "Time", "Barcode No", "Item No", "Item Description", "Base UOM", "Lot No", "Item Type", "Batch No", "From Storage Location", "To Storage Location", "Moved Qty", "Task", "Moving By User"], "nt": ["No.", "Order Date", "Promised Delivery Date", "Promised Payment Date", "Type", "Status", "Expired Date", "Receipt No.", "DP Receipt No.", "Actual DP Amount", "Transaction Amount", "Store No.", "Sell-to Customer No.", "Sell-to Customer Name", "Phone No.", "Cellular Phone", "No. Printed"], "sp": ["Receipt Date", "Store No", "Store Name", "Membercard No", "Membercard Schema", "Receipt No", "Item No", "Item Name", "Quantity", "Amount Inculde Sales", "Amount Exclude Sales", "Category", "Sub Category", "Function", "Sub Function", "Master Brand", "Brand", "Source Type Name", "Time", "Master Type Brand", "Salesperson ID", "Salesperson Name", "Nota Penjualan No"]};
   var DLI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>';
   function tplDl(k) { var h = TPL[k], nm = "Template_" + KN[k].replace(/[^A-Za-z0-9]+/g, "_");
     if (k === "sp") { var b = new Blob(["\ufeff" + h.join(";") + ";\r\n"], {type: "text/csv;charset=utf-8"}), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nm + ".csv"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); return; }
@@ -1275,12 +1331,12 @@ if (typeof module !== "undefined") module.exports = P;
   var LNI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>';
   function ageOf(s) { if (!s) return null; var d = new Date(s.slice(0, 10) + "T00:00:00"), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - d) / 864e5); }
   function renderData() {
-    var GRP = {wn: "ak", bl: "ak", ls: "cc", cc: "cc", sp: "mv", nt: "mv", mv: "mv"};
+    var GRP = {wn: "ak", bl: "ak", ls: "cc", cc: "cc", pic: "cc", sp: "mv", nt: "mv", mv: "mv"};
     ["ak", "cc", "mv"].forEach(function (g) { $("srcG_" + g).innerHTML = ""; });
-    ["wn", "bl", "ls", "cc", "sp", "nt", "mv"].forEach(function (k) { var b = $("srcG_" + GRP[k]); var R = RAW[k], c = el("div", {cls: "src"}), h = el("div", {cls: "h"}); h.appendChild(el("div", {cls: "t"}, KT[k]));
+    ["wn", "bl", "ls", "cc", "pic", "sp", "nt", "mv"].forEach(function (k) { var b = $("srcG_" + GRP[k]); var R = RAW[k], c = el("div", {cls: "src"}), h = el("div", {cls: "h"}); h.appendChild(el("div", {cls: "t"}, KT[k]));
       var a = R ? ageOf(R.info.pulled || R.info.to || R.saved) : null; if (a != null) h.appendChild(el("span", {cls: "age" + (a >= 3 ? " r" : a >= 1 ? " o" : "")}, a <= 0 ? "Hari ini" : a === 1 ? "Kemarin" : a + " hari lalu"));
       c.appendChild(h);
-      c.appendChild(el("div", {cls: "d"}, R && R.info.pulled ? fd(R.info.pulled).replace(/ (\d{2}:\d{2})$/, " pukul $1") : R && R.info.from ? (R.info.from === R.info.to ? fd(R.info.from) : fd(R.info.from) + " – " + fd(R.info.to)) : "Belum ada data"));
+      c.appendChild(el("div", {cls: "d"}, k === "pic" && R ? "Upload " + (R.saved ? fd(R.saved).replace(/ (\d{2}:\d{2})$/, " pukul $1") : "") : R && R.info.pulled ? fd(R.info.pulled).replace(/ (\d{2}:\d{2})$/, " pukul $1") : R && R.info.from ? (R.info.from === R.info.to ? fd(R.info.from) : fd(R.info.from) + " – " + fd(R.info.to)) : "Belum ada data"));
       c.appendChild(el("div", {cls: "k"}, "Tarik report")); c.appendChild(el("div", {cls: "r"}, KN[k]));
       if (R) c.appendChild(el("div", {cls: "x"}, fn(R.rows.length) + " baris" + (k === "wn" && R.info.stockDate ? " · stock date " + fd(R.info.stockDate) : "") + ((k === "cc" || k === "mv") && R.info.from ? " · " + fd(R.info.from) + " – " + fd(R.info.to) : "")));
       var tb = el("button", {cls: "tpl", type: "button", title: "Unduh template " + KN[k], "aria-label": "Unduh template " + KN[k], "data-k": k}); tb.innerHTML = DLI; tb.onclick = function () { tplDl(this.getAttribute("data-k")); }; c.appendChild(tb);
@@ -1308,6 +1364,13 @@ if (typeof module !== "undefined") module.exports = P;
           note = " · ditambahkan ke data lama (" + fn(RAW.cc.rows.length - keep.length) + " baris periode " + fd(f0) + " – " + fd(t0) + " diganti, " + fn(keep.length) + " baris lain tetap)";
           r.rows = keep.concat(r.rows); var all = r.rows.map(function (x) { return x[2]; }).filter(Boolean).sort();
           r.info.from = [RAW.cc.info.from, f0, all[0]].filter(Boolean).sort()[0]; r.info.to = [RAW.cc.info.to, t0, all[all.length - 1]].filter(Boolean).sort().pop();
+        }
+        if (r.kind === "pic" && RAW.pic && RAW.pic.rows.length) { /* PIC Lokasi: data lama tetap; lokasi yang sudah ada diperbarui PIC-nya, lokasi baru ditambahkan */
+          var pm = {}, ord = [], nUp = 0, nSame = 0, nNew = 0;
+          RAW.pic.rows.forEach(function (x) { if (!pm[x[0]]) ord.push(x[0]); pm[x[0]] = x; });
+          r.rows.forEach(function (x) { var o = pm[x[0]]; if (!o) { nNew++; ord.push(x[0]); pm[x[0]] = x; return; } if (o[1] !== x[1] || (x[2] && o[2] !== x[2])) { nUp++; pm[x[0]] = [x[0], x[1], x[2] || o[2]]; } else nSame++; });
+          r.rows = ord.map(function (k) { return pm[k]; });
+          note = " · " + fn(nNew) + " lokasi baru ditambahkan, " + fn(nUp) + " lokasi diperbarui PIC-nya" + (nSame ? ", " + fn(nSame) + " sama" : "") + "; total " + fn(r.rows.length) + " lokasi";
         }
         r.saved = nowS();
         if (CLOUD) { try { await cloudPut(r, function (a, b) { msg.textContent = "Menyimpan " + KN[r.kind] + " ke database online… " + a + "/" + b; }); }
@@ -1394,7 +1457,7 @@ if (typeof module !== "undefined") module.exports = P;
   })();
 
   idbAll().then(function (saved) {
-    ["wn", "bl", "ls", "cc", "sp", "nt", "mv"].forEach(function (k) { if (saved[k] && saved[k].rows && saved[k].rows.length) RAW[k] = saved[k]; });
+    ["wn", "bl", "ls", "cc", "sp", "nt", "mv", "pic"].forEach(function (k) { if (saved[k] && saved[k].rows && saved[k].rows.length) RAW[k] = saved[k]; });
     build(); renderHead();
     var rf = cloudInit(); if (rf) rf();
     var h = location.hash.slice(1); showTab(["sum", "item", "prio", "loc", "cc", "mvx", "adj"].indexOf(h) >= 0 ? h : "sum");
