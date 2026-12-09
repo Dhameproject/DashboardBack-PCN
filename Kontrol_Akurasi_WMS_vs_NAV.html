@@ -116,6 +116,12 @@ tfoot td{position:sticky;bottom:0;background:#f4f7fb;font-weight:800;border-top:
 .vlab{display:flex;gap:4px;padding:3px 4px 0}.vlab span{flex:1;text-align:center;font-size:10px;color:var(--fg3);min-width:0;overflow:hidden;white-space:nowrap}
 .tip{position:fixed;z-index:99;pointer-events:none;background:#14212e;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;max-width:280px}
 .srcrow{margin:14px 0 0}
+.mpick{position:relative;display:inline-block}.mpbtn{font:inherit;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--fg,#1f2a30);padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:170px;max-width:260px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpbtn.on{border-color:#12355b;background:#eef4fb;color:#12355b}.mpbtn .car{color:var(--fg3)}
+.mppan{position:absolute;z-index:40;top:calc(100% + 4px);left:0;width:260px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(18,53,91,.18);padding:8px;text-transform:none;letter-spacing:0;font-weight:400}
+.mppan input[type=search]{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.mpbar{display:flex;gap:6px;margin:6px 0}.mpbar button{flex:1;font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:#f6f9fc;border-radius:7px;padding:4px;cursor:pointer;color:#12355b}
+.mplist{max-height:230px;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0}.mpit{display:flex!important;flex-direction:row!important;gap:8px!important;align-items:center;padding:5px 6px!important;font-size:13px!important;font-weight:500!important;color:var(--fg,#1f2a30)!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer;border-radius:6px}.mpit:hover{background:#f1f5f9}
+.mpdone{width:100%;margin-top:6px}.capturing .mppan{display:none!important}.capturing .mpbtn .car{display:none}
 .piccell{display:flex;align-items:center;gap:6px;white-space:nowrap}.picbtn{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:11px;line-height:1;padding:3px 6px;cursor:pointer;color:var(--fg3)}.picbtn:hover{background:#eef4f6;color:#12355b}
 .picedit{display:flex;gap:4px;align-items:center}.picedit input{font:inherit;font-size:12.5px;padding:4px 7px;border:1px solid #12355b;border-radius:7px;width:150px;text-transform:uppercase}.picedit .btn{padding:4px 8px;font-size:12px}
 .capturing .picbtn{display:none!important}
@@ -365,15 +371,15 @@ a.lchip.more{background:#fff;border-color:var(--line);color:var(--brand,#0b5e63)
         <div class="tw fit"><table id="tCcCat"></table></div>
       </div>
       <div class="card">
-        <h2>PIC</h2>
-        <p class="hint">PIC = Assigned User di Cycle Count Summary. Akurasi = lokasi HIT ÷ lokasi yang dihitung.</p>
+        <h2>User CC</h2>
+        <p class="hint">User CC = Assigned User di Cycle Count Summary. Akurasi = lokasi HIT ÷ lokasi yang dihitung.</p>
         <div class="tw fit"><table id="tUser"></table></div>
       </div>
     </div>
     <div class="card" style="margin-top:14px" id="cPic">
       <h2>Monitoring PIC Lokasi</h2>
       <p class="hint">PIC Lokasi dari file <b>PIC Lokasi</b> (input manual: PIC LOKASI, NAMA, Jabatan). Dihitung untuk lokasi <b>Active</b> milik PIC dalam periode cycle count terpilih. <b>Sudah CC</b> = lokasi yang task-nya DONE (HIT + MISS); <b>Belum CC</b> = lokasi PIC yang belum di-cycle count; <b>Akurasi</b> = HIT ÷ Sudah CC. <b>Lokasi belum CC</b> = daftar lokasi PIC yang belum di-cycle count dalam periode. Klik angka untuk lihat daftar lokasinya.</p>
-      <div class="flt" style="margin:0 0 10px"><label>Jabatan<select id="picJb"></select></label><label>Nama<select id="picNm"></select></label></div>
+      <div class="flt" style="margin:0 0 10px"><label>Jabatan<span class="mpick" id="picJb"></span></label><label>Nama<span class="mpick" id="picNm"></span></label></div>
       <div class="tw fit"><table id="tPic"></table></div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -621,7 +627,26 @@ if (typeof module !== "undefined") module.exports = P;
   try { PIN = sessionStorage.getItem("akr_pin") || localStorage.getItem("akr_pin") || ""; } catch (e) {}
   function pinUI() { var b = $("btnPin"); if (!b) return; b.hidden = false; b.textContent = PIN ? "🔓 Mode edit · Kunci" : "🔒 PIN edit"; }
   function setPin(p, rem) { PIN = p || ""; try { if (PIN) { sessionStorage.setItem("akr_pin", PIN); if (rem) localStorage.setItem("akr_pin", PIN); else localStorage.removeItem("akr_pin"); } else { sessionStorage.removeItem("akr_pin"); localStorage.removeItem("akr_pin"); } } catch (e) {} pinUI(); }
-  var PICJB = "", PICNM = "";
+  var PICJB = [], PICNM = [], MPO = "", MPQ = {};
+  /* dropdown pilihan ganda (Cari, Pilih semua, Hapus, Selesai) */
+  function mpick(box, key, label, opts, sel, onch) {
+    box.innerHTML = ""; var all = "Semua " + label.toLowerCase(), t = el("button", {type: "button", cls: "mpbtn" + (sel.length ? " on" : "")}, sel.length ? (sel.length === 1 ? sel[0] : sel.length + " " + label.toLowerCase() + " dipilih") : all); t.appendChild(el("span", {cls: "car"}, "▾"));
+    t.onclick = function (e) { e.stopPropagation(); MPO = MPO === key ? "" : key; onch(sel, true); }; box.appendChild(t);
+    if (MPO !== key) return;
+    var p = el("div", {cls: "mppan"}); p.onclick = function (e) { e.stopPropagation(); };
+    var q = el("input", {type: "search", placeholder: "Cari " + label.toLowerCase() + "…", value: MPQ[key] || ""}); p.appendChild(q);
+    var bar = el("div", {cls: "mpbar"}), ba = el("button", {type: "button"}, "Pilih semua"), bh = el("button", {type: "button"}, "Hapus pilihan"); bar.appendChild(ba); bar.appendChild(bh); p.appendChild(bar);
+    var ls = el("div", {cls: "mplist"}); p.appendChild(ls);
+    function vis() { var w = (MPQ[key] || "").toLowerCase(); return opts.filter(function (o) { return !w || o[1].toLowerCase().indexOf(w) >= 0; }); }
+    function draw() { ls.innerHTML = ""; var V = vis(); if (!V.length) ls.appendChild(el("div", {cls: "muted small", style: "padding:6px"}, "Tidak ada pilihan."));
+      V.forEach(function (o) { var lb = el("label", {cls: "mpit"}), cb = el("input", {type: "checkbox"}); cb.checked = sel.indexOf(o[0]) >= 0; cb.onchange = function () { var n = sel.filter(function (x) { return x !== o[0]; }); if (cb.checked) n.push(o[0]); onch(n); }; lb.appendChild(cb); lb.appendChild(el("span", null, o[1])); ls.appendChild(lb); }); }
+    q.oninput = function () { MPQ[key] = q.value; draw(); };
+    ba.onclick = function () { var n = sel.slice(); vis().forEach(function (o) { if (n.indexOf(o[0]) < 0) n.push(o[0]); }); onch(n); };
+    bh.onclick = function () { onch([]); };
+    var dn = el("button", {type: "button", cls: "btn pri mpdone"}, "Selesai"); dn.onclick = function () { MPO = ""; onch(sel, true); }; p.appendChild(dn);
+    draw(); box.appendChild(p); if (MPQ[key]) setTimeout(function () { q.focus(); }, 0);
+  }
+  document.addEventListener("click", function () { if (MPO) { MPO = ""; if (typeof renderCC === "function" && TAB === "cc") renderCC(); } });
   var ADJOK = false; try { ADJOK = sessionStorage.getItem("akr_adj_ok") === "1"; } catch (e) {}
   function adjUnlock(on) { ADJOK = !!on; try { if (on) sessionStorage.setItem("akr_adj_ok", "1"); else sessionStorage.removeItem("akr_adj_ok"); } catch (e) {} var t = $("tabAdj"); if (t) t.hidden = !ADJOK; if (ADJOK && typeof showTab === "function") showTab("adj"); else if (!ADJOK && TAB === "adj") showTab("sum"); }
   var PINMODE = "edit";
@@ -1028,7 +1053,7 @@ if (typeof module !== "undefined") module.exports = P;
     /* per petugas (akurasi per lokasi yang dia hitung) */
     var U = {}; L.forEach(function (l) { var u = U[l.au] || (U[l.au] = {u: l.au || "-", tk: {}, open: {}, ln: []}); u.tk[l.tk] = 1; if (l.st !== "DONE") u.open[l.tk] = 1; u.ln.push(l); });
     var ur = Object.keys(U).map(function (k) { var u = U[k], a = locAcc(u.ln); u.h = a.hit; u.m = a.miss; return u; }).sort(function (a, b) { return (b.h + b.m) - (a.h + a.m); });
-    table($("tUser"), [{l: "PIC", f: function (r) { return r.u; }}, {l: "Task", n: 1, f: function (r) { return fn(Object.keys(r.tk).length); }}, {l: "Belum selesai", n: 1, f: function (r) { var n = Object.keys(r.open).length; return n ? fn(n) : "-"; }}, {l: "Lokasi", n: 1, f: function (r) { return fn(r.h + r.m); }}, {l: "MISS", n: 1, f: function (r) { return r.m ? fn(r.m) : "-"; }}, {l: "Akurasi", n: 1, f: function (r) { return pct(r.h, r.h + r.m); }}], ur);
+    table($("tUser"), [{l: "User CC", f: function (r) { return r.u; }}, {l: "Task", n: 1, f: function (r) { return fn(Object.keys(r.tk).length); }}, {l: "Belum selesai", n: 1, f: function (r) { var n = Object.keys(r.open).length; return n ? fn(n) : "-"; }}, {l: "Lokasi", n: 1, f: function (r) { return fn(r.h + r.m); }}, {l: "MISS", n: 1, f: function (r) { return r.m ? fn(r.m) : "-"; }}, {l: "Akurasi", n: 1, f: function (r) { return pct(r.h, r.h + r.m); }}], ur);
     [].forEach.call($("tUser").querySelectorAll("thead th"), function (h) { var w = h.textContent.trim().split(/\s+/); if (w.length === 2) { h.innerHTML = esc(w[0]) + "<br>" + esc(w[1]); h.style.lineHeight = "1.25"; } h.style.textAlign = "center"; h.style.verticalAlign = "middle"; });
     /* monitoring PIC Lokasi */
     (function () {
@@ -1042,13 +1067,14 @@ if (typeof module !== "undefined") module.exports = P;
         if (HL && !a) { r.x++; return; } if (HL && a.st !== "Active") return; r.l++; var res = M.locRes[loc]; if (res === "HIT") r.h++; else if (res === "MISS") r.m++; else r.npl.push(loc);
         Object.keys(who[loc] || {}).forEach(function (u) { r.u[u] = (r.u[u] || 0) + 1; }); });
       var rows = Object.keys(by).map(function (k) { var r = by[k]; r.np = Math.max(0, r.l - r.h - r.m); return r; }).sort(function (a, b) { return a.nm.localeCompare(b.nm, "id", {numeric: true}); });
-      var jbs = {}; rows.forEach(function (r) { var j = r.jb || "(Tanpa jabatan)"; jbs[j] = (jbs[j] || 0) + 1; }); if (PICJB && !jbs[PICJB]) PICJB = "";
-      var js = $("picJb"); js.innerHTML = ""; js.appendChild(el("option", {value: ""}, "Semua jabatan")); Object.keys(jbs).sort().forEach(function (j) { js.appendChild(el("option", {value: j}, j + " (" + fn(jbs[j]) + " PIC)")); }); js.value = PICJB; js.onchange = function () { PICJB = this.value; renderCC(); };
-      if (PICJB) rows = rows.filter(function (r) { return (r.jb || "(Tanpa jabatan)") === PICJB; });
-      if (PICNM && !rows.some(function (r) { return r.nm === PICNM; })) PICNM = "";
-      var ns = $("picNm"); ns.innerHTML = ""; ns.appendChild(el("option", {value: ""}, "Semua nama")); rows.map(function (r) { return r.nm; }).sort().forEach(function (n) { ns.appendChild(el("option", {value: n}, n)); }); ns.value = PICNM; ns.onchange = function () { PICNM = this.value; renderCC(); };
-      if (PICNM) rows = rows.filter(function (r) { return r.nm === PICNM; });
-      var FIL = PICJB || PICNM;
+      var jbs = {}; rows.forEach(function (r) { var j = r.jb || "(Tanpa jabatan)"; jbs[j] = (jbs[j] || 0) + 1; });
+      PICJB = PICJB.filter(function (j) { return jbs[j]; });
+      mpick($("picJb"), "jb", "Jabatan", Object.keys(jbs).sort().map(function (j) { return [j, j + " (" + fn(jbs[j]) + " PIC)"]; }), PICJB, function (v) { PICJB = v; renderCC(); });
+      if (PICJB.length) rows = rows.filter(function (r) { return PICJB.indexOf(r.jb || "(Tanpa jabatan)") >= 0; });
+      PICNM = PICNM.filter(function (n) { return rows.some(function (r) { return r.nm === n; }); });
+      mpick($("picNm"), "nm", "Nama", rows.map(function (r) { return r.nm; }).sort(function (a, b) { return a.localeCompare(b, "id", {numeric: true}); }).map(function (n) { return [n, n]; }), PICNM, function (v) { PICNM = v; renderCC(); });
+      if (PICNM.length) rows = rows.filter(function (r) { return PICNM.indexOf(r.nm) >= 0; });
+      var FIL = PICJB.length || PICNM.length;
       var T = {l: 0, h: 0, m: 0, np: 0, x: 0}; rows.forEach(function (r) { for (var f in T) T[f] += r[f]; });
       var no = null; if (HL) { no = {nm: "__NONE__", l: 0, h: 0, m: 0, x: 0, u: {}, npl: []}; Object.keys(M.locInfo).forEach(function (k) { var a = M.locInfo[k]; if (a.st !== "Active" || PM[k] || EXC[(a.z || "").toUpperCase()]) return; no.l++; Object.keys(who[k] || {}).forEach(function (u) { no.u[u] = (no.u[u] || 0) + 1; }); var res = M.locRes[k]; if (res === "HIT") no.h++; else if (res === "MISS") no.m++; else no.npl.push(k); }); no.np = no.l - no.h - no.m; }
       table($("tPic"), [
@@ -1062,7 +1088,7 @@ if (typeof module !== "undefined") module.exports = P;
         {l: "Status", f: function (r) { return !r.l ? el("span", {cls: "pill n"}, "Tidak ada lokasi aktif") : !r.np ? el("span", {cls: "pill g"}, "✓ Selesai") : r.h + r.m ? el("span", {cls: "pill o"}, "Berjalan") : el("span", {cls: "pill r"}, "Belum mulai"); }},
         {l: "Lokasi belum CC", w: 1, f: function (r) { if (r.nm === "__NONE__") return el("span", {cls: "muted small"}, "–"); var L = (r.npl || []).slice().sort(), LIM = 24; if (!L.length) return el("span", {cls: "lcok"}, r.l ? "✓ Semua lokasi sudah CC" : "–"); var d = el("div", {cls: "lchips"}); L.slice(0, LIM).forEach(function (x) { d.appendChild(el("span", {cls: "lchip"}, x)); }); if (L.length > LIM) { var m = goP("+" + fn(L.length - LIM) + " lainnya", r.nm, "NP"); m.className = "lchip more"; d.appendChild(m); } return d; }}
       ], rows.concat(no && no.l && !FIL ? [no] : []), {rowCls: function (r) { return r.nm === "__NONE__" ? "subt" : ""; }, empty: "Belum ada data PIC Lokasi.",
-        foot: ["Total " + fn(rows.length) + " PIC" + (PICJB ? " · " + PICJB : "") + (PICNM ? " · " + PICNM : ""), goP(fn(T.l), "", ""), fn(T.h + T.m), fn(T.h), fn(T.m), fn(T.np), pct(T.h, T.h + T.m), "", ""]});
+        foot: ["Total " + fn(rows.length) + " PIC" + (PICJB.length ? " · " + PICJB.join(", ") : "") + (PICNM.length && PICNM.length <= 3 ? " · " + PICNM.slice().sort().join(", ") : ""), goP(fn(T.l), "", ""), fn(T.h + T.m), fn(T.h), fn(T.m), fn(T.np), pct(T.h, T.h + T.m), "", ""]});
       var tr = $("tPic").querySelectorAll("tbody tr"), lastR = tr[tr.length - 1]; if (no && no.l && !FIL && lastR) { var c0 = lastR.querySelector("td b"); if (c0) c0.textContent = "Lokasi aktif tanpa PIC"; }
       [].forEach.call($("tPic").querySelectorAll("thead th"), function (h) { var w = h.textContent.trim().split(/\s+/); if (w.length === 2) { h.innerHTML = esc(w[0]) + "<br>" + esc(w[1]); h.style.lineHeight = "1.25"; } h.style.textAlign = "center"; h.style.verticalAlign = "middle"; });
     })();
