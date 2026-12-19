@@ -6,6 +6,7 @@
 <title>Kontrol Outstanding Penjualan</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -25,6 +26,16 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-app
 .btn.on{background:var(--navy);border-color:var(--navy);color:#fff}
 /* sumber data */
 .srcrow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}
+#rkBar{margin:10px 0}#rkBar .rkcat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--fg3);margin-left:4px}.rkt td,.rkt th{font-size:13px;padding:7px 10px}.rkt tr.rk0 td{color:var(--fg3)}.rkt tfoot td{font-weight:800;border-top:2px solid var(--line)}.rkt tbody tr:hover td{background:#eef6f6}
+.tdnkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.tdnkpi>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.tdnkpi b{display:block;font-size:22px;letter-spacing:-.4px}.tdnkpi span{font-size:11.5px;color:var(--fg3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tdnwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}.tdnwrap .tblwrap{max-height:70vh}
+#tdnTbl td,#tdnTbl th{font-size:12px;padding:6px 7px;vertical-align:top}#tdnTbl tbody tr{cursor:pointer}#tdnTbl tbody tr.cur td{background:#e8f3f3!important}#tdnTbl tbody tr.stk td{color:var(--fg3)}#tdnTbl input[type=checkbox]{width:16px;height:16px;cursor:pointer}
+.tdnprev{position:sticky;top:10px}.tdnpaper{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.tfm{border:2px solid #111;padding:10px 12px 8px;font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff}.tfm h3{margin:0;text-align:center;font-size:17px;letter-spacing:.06em}.tfm .sub{text-align:center;font-size:9.5px;margin:2px 0 8px}
+.tfm .kv{display:grid;grid-template-columns:118px 1fr;border-bottom:1px solid #111;font-size:10.5px;padding:3px 0}.tfm .kv b{font-weight:700}.tfm .kv .v{font-weight:700}.tfm .kv .v.n{font-weight:400}
+.tfm .thl{display:grid;grid-template-columns:1fr 1.5fr;gap:6px;margin:0 0 6px}.tfm .thl>div{background:#111;color:#fff;border-radius:4px;padding:5px 8px;text-align:center}.tfm .thl span{display:block;font-size:9px;letter-spacing:.08em;font-weight:700;opacity:.85}.tfm .thl b{display:block;font-size:17px;letter-spacing:.02em}
+.tfm table{width:100%;border-collapse:collapse;margin-top:8px;font-size:10px}.tfm th{background:#e4e4e4;border:1.5px solid #111;padding:4px 3px;text-align:center}.tfm td{border:1.5px solid #111;padding:5px 4px;text-align:center;font-weight:700}.tfm td.l{text-align:left}.tfm td.big{font-size:13px}.tfm .ft{text-align:center;font-size:8px;margin-top:5px;color:#333}
+@media(max-width:1100px){.tdnwrap{grid-template-columns:1fr}.tdnprev{position:static}.tdnkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .srccard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--good);border-radius:8px;padding:8px 12px;min-width:190px;flex:1 1 200px;max-width:280px}
 .srccard.none{border-top-color:var(--line)}
 .srccard .s{font-size:11px;color:var(--fg3);margin-top:2px}
@@ -456,13 +467,14 @@ body.role-viewer .uplbox{display:none!important}
     <div class="srccard" id="cardOTS"></div>
     <div class="srccard" id="cardPO"></div>
     <div class="srccard" id="cardTR"></div>
+    <div class="srccard" id="cardOTO"></div>
     <div class="srccard" id="cardNAV"></div>
     <div class="srccard" id="cardWMS"></div>
     <div class="srccard" id="cardPIC"></div>
     <div class="uplbox">
       <input type="file" id="file" accept=".xlsx,.xls" multiple hidden>
       <button class="btn on" id="btnUpl">⬆ Upload Data</button>
-      <span style="font-size:11px;color:var(--fg3);max-width:230px">Bisa pilih beberapa file sekaligus: Outstanding NP, Report PO By Date, Transfer Request Status Detail, Inventory Movement (stok NAV), Report Stock Warehouse By Location (stok WMS), List PIC Supplier. Jenis file dikenali otomatis.</span>
+      <span style="font-size:11px;color:var(--fg3);max-width:230px">Bisa pilih beberapa file sekaligus: Outstanding NP, Report PO By Date, Transfer Request Status Detail, Outstanding Transfer Out, Inventory Movement (stok NAV), Report Stock Warehouse By Location (stok WMS), List PIC Supplier. Jenis file dikenali otomatis.</span>
       <span id="uplMsg"></span>
     </div>
   </div>
@@ -479,6 +491,7 @@ body.role-viewer .uplbox{display:none!important}
     <button class="tab" id="tabFU"><span class="ic">☎</span><span><div class="t">Follow Up Terjual</div><div class="s" id="tabFUS">Hari ini – H-7</div></span></button>
     <button class="tab" id="tabSP" type="button"><span class="ic">🧑‍💼</span><span><div class="t">Sales Person</div><div class="s" id="tabSPS">Semua outstanding per sales</div></span></button>
     <button class="tab" id="tabMON" type="button"><span class="ic">🚚</span><span><div class="t">Monitoring PO &amp; TR</div><div class="s" id="tabMONS">Terjual &amp; stock</div></span></button>
+    <button class="tab" id="tabTDN" type="button"><span class="ic">🏷️</span><span><div class="t">Penandaan Item Terjual</div><div class="s" id="tabTDNS">Transfer masuk · tandaan PDF</div></span></button>
     <button class="tab" id="tabUsr" type="button" hidden><span class="ic">👥</span><span><div class="t">Maintenance User</div><div class="s">Khusus Administrator</div></span></button>
     <button class="btn capbtn" id="tabCap" type="button" title="Capture halaman yang sedang dibuka jadi gambar">📷 Capture</button>
   </div>
@@ -524,6 +537,11 @@ body.role-viewer .uplbox{display:none!important}
   </div>
 
   <div id="viewDet" hidden>
+    <div class="card" id="rkCard" style="margin-bottom:14px">
+      <div class="uhead"><div><h2 style="margin:0">Rekap NP per Hari</h2><div class="hint" id="rkHint" style="margin:4px 0 0"></div></div></div>
+      <div class="fubar" id="rkBar"></div>
+      <div class="tblwrap"><table class="dt rkt" id="rkTbl"></table></div>
+    </div>
     <div class="card">
       <div class="fubar" id="detBar"></div>
       <div class="filters">
@@ -563,6 +581,22 @@ body.role-viewer .uplbox{display:none!important}
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><div class="hint" id="monInfo" style="margin:0"></div><div style="display:flex;gap:8px;align-items:center" data-html2canvas-ignore="true"><select class="wamode" title="Pilih cara membuka chat WhatsApp di laptop ini"><option value="web">WA: WhatsApp Web</option><option value="app">WA: Aplikasi WhatsApp</option></select><button class="btn wav" id="monWa" type="button" title="Follow up vendor / site untuk PO/TR yang belum lengkap sesuai filter"><span class="wai"></span>WA Vendor</button><button class="btn" id="monXls" type="button">⬇ Unduh Excel</button><button class="btn" id="monCap" type="button" title="Capture kartu ini jadi gambar">📷 Capture</button><button class="btn" id="monPrev" type="button">‹</button><span id="monPg" class="hint" style="margin:0"></span><button class="btn" id="monNext" type="button">›</button></div></div>
       <div class="tblwrap"><table class="dt" id="monTbl"></table></div>
+    </div>
+  </div>
+  <div id="viewTDN" hidden>
+    <div class="card" style="position:relative">
+      <div class="uhead"><div><h2 style="margin:0">Penandaan Item Terjual</h2><div class="hint" id="tdnHint" style="margin:4px 0 0"></div></div></div>
+      <div class="tdnkpi" id="tdnKpi"></div>
+      <div class="mgextra"><div class="mgxo">
+        <label>Peruntukan<span id="tdnUseW"></span></label>
+        <label>Dari site<span id="tdnSiteW"></span></label>
+        <label>No LM (Load Manifest)<span id="tdnLmW"></span></label>
+        <label>Cari<input type="search" id="tdnQ" placeholder="No LM, TR/TO, DO, item, NP, customer"></label>
+      </div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px"><div class="hint" id="tdnInfo" style="margin:0"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="tdnAll" type="button">☑ Pilih semua</button><button class="btn" id="tdnNone" type="button">Hapus pilihan</button><button class="btn on" id="tdnPdf" type="button">⬇ Download PDF</button></div></div>
+      <div class="tdnwrap"><div class="tblwrap"><table class="dt" id="tdnTbl"></table></div>
+        <div class="tdnprev"><div class="hint" style="margin:0 0 6px"><b>Contoh tandaan</b> · klik baris untuk melihat. PDF: A4 dibagi 2 (atas &amp; bawah), 1 tandaan per item.</div><div class="tdnpaper" id="tdnPrev"></div></div></div>
     </div>
   </div>
   <div id="viewUsr" hidden>
@@ -630,10 +664,12 @@ function mkey(d){return d.getFullYear()*100+d.getMonth()}
 function mlabel(k){return MN[k%100]+" "+Math.floor(k/100)}
 
 var PO_COLS={po:"PO No",np:"NP No",cm:"Comment",item:"Item No",st:"Status",od:"Order Date",rd:"Receiving Date",exp:"Expired PO Date",vendor:"Buy from Vendor Name",oq:"Ordered Qty",os:"Outstanding Quantity",rq:"Received Qty",nm:"Item Name|Item Description|Description|Item Desc",cat:"Category|Item Category",mb:"Master Brand",br:"Brand"};
-var TR_COLS={tr:"Original TR No",fromC:"Transfer From Code",fromN:"Transfer From Name",st:"Status",item:"Item Code",np:"Transfer To NP No",cm:"TR Comment",sd:"Sent Request Date",rdd:"Request Delivery Date",q:"TR Quantity",to:"TO No",toD:"TO Posting Date",toQ:"TO Quantity",ti:"TI No",tiD:"TI Posting Date",tiQ:"TI Quantity",osTO:"Outstanding TO Qty",exp:"Expired",nm:"Item Name|Item Description|Description|Item Desc",cat:"Item Category|Category",mb:"Master Brand Name",br:"Brand Name"};
+var TR_COLS={tr:"Original TR No",fromC:"Transfer From Code",fromN:"Transfer From Name",st:"Status",item:"Item Code",np:"Transfer To NP No",cm:"TR Comment",sd:"Sent Request Date",rdd:"Request Delivery Date",q:"TR Quantity",to:"TO No",toD:"TO Posting Date",toQ:"TO Quantity",ti:"TI No",tiD:"TI Posting Date",tiQ:"TI Quantity",osTO:"Outstanding TO Qty",exp:"Expired",nm:"Item Name|Item Description|Description|Item Desc",cat:"Item Category|Category",mb:"Master Brand Name",br:"Brand Name",cs:"Cust Store"};
+var OTO_COLS={oto:"TO Number",ato:"Transfer Order No",tod:"Transfer Order Date",pd:"Posting Date",gi:"GI No",do:"Delivery Order No",doD:"DO Date",lm:"Load Manifest No",fromC:"Transfer from Code",fromN:"Transfer from Name",item:"Item No",nm:"Item Name",q:"Quantity",cm:"Comment",cat:"Category Name",mb:"Master Brand Name",br:"Brand Name"};
 var KINDS={ots:{cols:COLS,hdr:"NPno",req:["np","type","pd"],name:"Report Outstanding Nota Penjualan WMS dan NAV"},
  po:{cols:PO_COLS,hdr:"PO No",req:["po","item"],name:"Report PO By Date"},
  tr:{cols:TR_COLS,hdr:"Original TR No",req:["tr","item"],name:"Transfer Request Status Detail"},
+ oto:{cols:OTO_COLS,hdr:"TO Number",req:["oto","item","q"],name:"Outstanding Transfer Out"},
  nav:{hdr:"Ending Balance Qty",item:"No Item",qty:"Ending Balance Qty",name:"Inventory Movement"},
  wms:{hdr:"Stock On Hand Qty",item:"Item No",qty:"Stock On Hand Qty",loc:"Storage Location Id",name:"Report Stock Warehouse By Location"}};
 function compactStock(aoa,kind){
@@ -650,7 +686,7 @@ function compactStock(aoa,kind){
 }
 function detectKind(aoa){
   for(var i=0;i<Math.min(aoa.length,30);i++){var r=(aoa[i]||[]).map(norm);
-    if(r.indexOf("NPno")>=0)return "ots";if(r.indexOf("Original TR No")>=0)return "tr";if(r.indexOf("Ending Balance Qty")>=0)return "nav";if(r.indexOf("Stock On Hand Qty")>=0)return "wms";if(r.indexOf("PO No")>=0)return "po"}
+    if(r.indexOf("NPno")>=0)return "ots";if(r.indexOf("TO Number")>=0&&r.indexOf("Transfer Order No")>=0)return "oto";if(r.indexOf("Original TR No")>=0)return "tr";if(r.indexOf("Ending Balance Qty")>=0)return "nav";if(r.indexOf("Stock On Hand Qty")>=0)return "wms";if(r.indexOf("PO No")>=0)return "po"}
   return null;
 }
 function compactK(aoa,kind){
@@ -783,10 +819,11 @@ var tip=$("tip");
 function showTip(e,txt){tip.textContent=txt;tip.style.display="block";var x=e.clientX+12,y=e.clientY+12,w=tip.offsetWidth,h=tip.offsetHeight;if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=e.clientY-h-12;tip.style.left=x+"px";tip.style.top=y+"px"}
 function hideTip(){tip.style.display="none"}
 function goDetail(f){F={grp:f.grp||"",sub:f.sub||"",rc:f.rc||"",mon:f.mon||"",age:f.age||"",src:f.src||"",ven:f.ven||"",ji:"",jiM:[],monM:f.mon?[String(f.mon)]:[]};F.mon="";PAGE=0;OPEN={};setView("det")}
-function setView(v){if(typeof isSalper==="function"&&isSalper())v="sp";VIEW=v;$("viewSP").hidden=v!=="sp";$("tabSP").classList.toggle("on",v==="sp");document.body.classList.toggle("v-sp",v==="sp");$("viewMON").hidden=v!=="mon";$("tabMON").classList.toggle("on",v==="mon");document.body.classList.toggle("v-usr",v==="usr");document.body.classList.toggle("v-mon",v==="mon");$("viewUsr").hidden=v!=="usr";$("tabUsr").classList.toggle("on",v==="usr");$("viewMain").hidden=v!=="main";$("viewDet").hidden=v!=="det";$("viewFU").hidden=v!=="fu";$("tabMain").classList.toggle("on",v==="main");$("tabDet").classList.toggle("on",v==="det");$("tabFU").classList.toggle("on",v==="fu");$("tabCap").style.visibility=v==="det"?"":"hidden";render();if(v==="det")window.scrollTo(0,$("viewDet").offsetTop-10)}
+function setView(v){if(typeof isSalper==="function"&&isSalper())v="sp";VIEW=v;$("viewSP").hidden=v!=="sp";$("tabSP").classList.toggle("on",v==="sp");document.body.classList.toggle("v-sp",v==="sp");$("viewMON").hidden=v!=="mon";$("tabMON").classList.toggle("on",v==="mon");$("viewTDN").hidden=v!=="tdn";$("tabTDN").classList.toggle("on",v==="tdn");document.body.classList.toggle("v-tdn",v==="tdn");document.body.classList.toggle("v-usr",v==="usr");document.body.classList.toggle("v-mon",v==="mon");$("viewUsr").hidden=v!=="usr";$("tabUsr").classList.toggle("on",v==="usr");$("viewMain").hidden=v!=="main";$("viewDet").hidden=v!=="det";$("viewFU").hidden=v!=="fu";$("tabMain").classList.toggle("on",v==="main");$("tabDet").classList.toggle("on",v==="det");$("tabFU").classList.toggle("on",v==="fu");$("tabCap").style.visibility=v==="det"?"":"hidden";render();if(v==="det")window.scrollTo(0,$("viewDet").offsetTop-10)}
 
 function render(){
   if(VIEW==="usr"){if(typeof renderUsr==="function")renderUsr();return}
+  if(VIEW==="tdn"){renderTDN();return}
   if(!D)return;
   var B=base();
   $("tabDetS").textContent=fn(B.length)+" NP";
@@ -798,7 +835,7 @@ function render(){
   else if(VIEW==="sp")renderSP(spLines(B));
   else if(VIEW==="usr")renderUsr();
   else if(VIEW==="mon")renderMON();
-  else renderDetail(B);
+  else{renderRekap(FL);renderDetail(B)}
 }
 function renderSum(B){
   var box=$("sum");box.innerHTML="";
@@ -1255,6 +1292,47 @@ var spT;$("spQ").oninput=function(){var v=this.value;clearTimeout(spT);spT=setTi
 // ---------- follow up terjual ----------
 var FU={day:0,sub:{},type:{},ready:{},cat:{}},FUCUR=[],FUCATS=[];
 function readyOf(o){if(o.srcSt==="Consignment")return o.wmsQ==null?"Consignment":o.wmsQ>=o.osN?"Siap":"Belum siap";return o.srcSt==="Stok toko"||o.srcSt==="Sudah datang sesuai qty"?"Siap":"Belum siap"}
+/* Rekap NP per hari (PDD hari ini – H-7), filter sama dengan kartu Follow Up Terjual (state FU dipakai bersama) */
+function renderRekap(all){
+  $("rkHint").textContent="NP dengan Promise Delivery Date hari ini sampai H-7 dari tanggal tarik report Outstanding NP ("+fd(D.rep)+"). Filter di kartu ini sama dan tersambung dengan kartu Follow Up Terjual.";
+  function okDay(x){return !FU.day||(FU.day==="t"?x.h===0:x.h===FU.day)}
+  function okSub(x){return !Object.keys(FU.sub).length||FU.sub[jenisOf(x.n.cm)]}
+  function okType(x){return !Object.keys(FU.type).length||FU.type[x.n.t.key]}
+  function okRd(x){return !Object.keys(FU.ready).length||FU.ready[x.rd]}
+  function catOf(x){return norm(x.o.cat)||"(Tanpa category)"}
+  function okCat(x){return !Object.keys(FU.cat).length||FU.cat[catOf(x)]}
+  var bar=$("rkBar");bar.innerHTML="";
+  function npN(a){var u={};a.forEach(function(x){u[x.n.np]=1});return Object.keys(u).length}
+  function btn(lbl,cnt,on,fnc){var b=el("button",{cls:"fc"+(on?" on":""),type:"button"},lbl);b.appendChild(el("span",null,fn(cnt)));b.onclick=fnc;bar.appendChild(b)}
+  function tog(o,k){if(o[k])delete o[k];else o[k]=1;render()}
+  var bDay=all.filter(function(x){return okSub(x)&&okType(x)&&okRd(x)&&okCat(x)});
+  btn("Semua PDD",npN(bDay),!FU.day,function(){FU.day=0;render()});
+  btn("Hari ini",npN(bDay.filter(function(x){return x.h===0})),FU.day==="t",function(){FU.day=FU.day==="t"?0:"t";render()});
+  for(var h=1;h<=7;h++)(function(h){btn("H-"+h,npN(bDay.filter(function(x){return x.h===h})),FU.day===h,function(){FU.day=FU.day===h?0:h;render()})})(h);
+  bar.appendChild(el("div",{cls:"fsep"}));
+  var bSub=all.filter(function(x){return okDay(x)&&okType(x)&&okRd(x)&&okCat(x)});
+  ["Amsen","Kirim"].forEach(function(s){btn(s,npN(bSub.filter(function(x){return jenisOf(x.n.cm)===s})),!!FU.sub[s],function(){tog(FU.sub,s)})});
+  bar.appendChild(el("div",{cls:"fbr"}));
+  var bTy=all.filter(function(x){return okDay(x)&&okSub(x)&&okRd(x)&&okCat(x)});
+  TYPES.forEach(function(ty){btn(ty.short,npN(bTy.filter(function(x){return x.n.t.key===ty.key})),!!FU.type[ty.key],function(){tog(FU.type,ty.key)})});
+  var bCat=all.filter(function(x){return okDay(x)&&okSub(x)&&okType(x)&&okRd(x)}),cc={};all.forEach(function(x){cc[catOf(x)]=0});bCat.forEach(function(x){cc[catOf(x)]++});
+  var cl=el("label",{cls:"rkcat"},"Category");cl.appendChild(mfBtn("Category",Object.keys(cc).sort(),Object.keys(FU.cat),function(v){FU.cat={};v.forEach(function(c){FU.cat[c]=1});render()},cc));bar.appendChild(cl);
+  var L=all.filter(function(x){return okDay(x)&&okSub(x)&&okType(x)&&okRd(x)&&okCat(x)});
+  var cf=FU.cf||{},cfOn=Object.keys(cf).filter(function(c){return mfOn(cf[c])&&FUC[c]});
+  if(cfOn.length)L=L.filter(function(x){return cfOn.every(function(c){var v=String(FUC[c].v(x));return (FUC[c].ml?v.split("\n"):[v]).some(function(z){return cf[c].indexOf(z)>=0})})});
+  var nf=(FU.day?1:0)+Object.keys(FU.sub).length+Object.keys(FU.type).length+Object.keys(FU.cat).length+cfOn.length;
+  if(nf){var rs=el("button",{cls:"fc",type:"button",title:"Hapus semua filter (juga di Follow Up Terjual)"},"✕ Reset filter");rs.onclick=function(){FU.day=0;FU.sub={};FU.type={};FU.ready={};FU.cat={};FU.cf={};render()};bar.appendChild(rs)}
+  var G={};L.forEach(function(x){var g=G[x.h]||(G[x.h]={h:x.h,np:{},cu:{},it:0,q:0});g.np[x.n.np]=1;g.cu[norm(x.n.cust).toUpperCase()||"(tanpa nama)"]=1;g.it++;g.q+=num(x.o.osN)});
+  var T={np:{},cu:{},it:0,q:0},tb=$("rkTbl");tb.innerHTML="";
+  var hd=el("thead"),hr=el("tr");["PDD","Tanggal","Total NP","Total Customer","Total Item","Total Qty"].forEach(function(c,i){hr.appendChild(el("th",{style:i>1?"text-align:right":""},c))});hd.appendChild(hr);tb.appendChild(hd);
+  var body=el("tbody"),DN=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+  for(var d=0;d<=7;d++){var g=G[d];if(!g&&FU.day)continue;var dt=new Date(D.rep.getFullYear(),D.rep.getMonth(),D.rep.getDate()+d),tr=el("tr",{cls:g?"":"rk0"});
+    tr.appendChild(el("td",{style:"font-weight:700"},d===0?"Hari ini":"H-"+d));tr.appendChild(el("td",null,DN[dt.getDay()]+", "+fd(dt)));
+    var np=g?Object.keys(g.np).length:0,cu=g?Object.keys(g.cu).length:0;[np,cu,g?g.it:0,g?g.q:0].forEach(function(v,i){tr.appendChild(el("td",{style:"text-align:right;"+(i<2?"font-weight:700":"")},fn(v)))});
+    if(g){Object.keys(g.np).forEach(function(k){T.np[k]=1});Object.keys(g.cu).forEach(function(k){T.cu[k]=1});T.it+=g.it;T.q+=g.q}
+    (function(d){tr.style.cursor="pointer";tr.title="Klik untuk filter PDD ini";tr.onclick=function(){var v=d===0?"t":d;FU.day=FU.day===v?0:v;render()}})(d);body.appendChild(tr)}
+  tb.appendChild(body);var ft=el("tfoot"),fr=el("tr");fr.appendChild(el("td",{colspan:"2"},"Total"));[Object.keys(T.np).length,Object.keys(T.cu).length,T.it,T.q].forEach(function(v){fr.appendChild(el("td",{style:"text-align:right"},fn(v)))});ft.appendChild(fr);tb.appendChild(ft);
+}
 function fuLines(B){var out=[];B.forEach(function(n){if(n.late!=null&&n.late<=0&&n.late>=-7)n.lines.forEach(function(o){out.push({n:n,o:o,h:-n.late,rd:readyOf(o)})})});return out}
 function renderFU(all){
   $("fuHint").textContent="Item NP dengan Promise Delivery Date hari ini sampai 7 hari setelah tanggal tarik report Outstanding NP ("+fd(D.rep)+"). Pastikan barangnya siap sebelum tanggal kirim.";
@@ -1387,7 +1465,7 @@ function siteOf(o){return norm(o.trR?(o.trR.fromC+" "+o.trR.fromN):(o.trFrom||""
 function vendorRows(items,withSite){var seen={},L=[];items.forEach(function(x){var o=x.o,n=x.n,ref=o.t.src==="PO"&&o.po?o.po:o.t.src==="TR"&&o.trNo?o.trNo:"-";var k=ref+"|"+o.itemNo+"|"+n.np;if(seen[k])return;seen[k]=1;
     var qn=o.t.src==="PO"&&o.poR?num(o.poR.oq):o.t.src==="TR"&&o.trR?num(o.trR.q):o.osN;if(o.srcSt==="Partial"){var rv=o.t.src==="PO"&&o.poR?num(o.poR.rq):o.t.src==="TR"&&o.trR?num(o.trR.tiQ):0;qn=Math.max(0,qn-rv)} /* Partial: qty yang belum datang */
     var row=[String(L.length+1),ref,o.itemNo,norm(o.item).replace(/\s+/g," "),fn(qn),n.np||"-",n.pdD?n.pdD.getDate()+" "+MN[n.pdD.getMonth()]+" "+n.pdD.getFullYear():"-"];if(withSite)row.splice(2,0,siteOf(o));L.push(row)});return L}
-function vendorName(p,brand,items){if(brand===ALLS)return "semua site internal (DC & cabang)";var vc={};items.forEach(function(x){var v=norm(x.o.vendor);if(v)vc[v]=(vc[v]||0)+1});return Object.keys(vc).sort(function(a,b){return vc[b]-vc[a]})[0]||p.sup||brand}
+function vendorName(p,brand,items){if(brand===ALLS)return "semua site internal (DC & cabang)";if(/^OTS TR ke /.test(brand))return brand.slice(10);if(items.length&&items.every(function(x){return x.o.trR||x.o.trFrom})){var ss={};items.forEach(function(x){ss[siteOf(x.o)]=1});var sk=Object.keys(ss);return sk.length===1?sk[0]:"site internal (DC & cabang)"}var vc={};items.forEach(function(x){var v=norm(x.o.vendor);if(v)vc[v]=(vc[v]||0)+1});return Object.keys(vc).sort(function(a,b){return vc[b]-vc[a]})[0]||p.sup||brand}
 function vendorMsg(p,brand,items){var h=new Date().getHours(),sap=h<11?"pagi":h<15?"siang":h<18?"sore":"malam";var toko=(D&&D.store?D.store:"").replace(/^\s*\d+\s*-\s*/,"").trim()||"toko kami";
   var sal=/^(BU|IBU|PAK|BPK|BAPAK|MBAK|MAS|KAK|SDR|SDRI)\b\.?/i.test(p.name)?p.name:"Bapak/Ibu "+p.name;
   return "Selamat "+sap+" "+sal+",\nKami dari "+toko+". Mohon update status pengiriman item berikut dari "+vendorName(p,brand,items)+" (daftar item pada tabel terlampir).\n\nMohon info tanggal kirim / estimasi tiba. Terima kasih."}
@@ -1599,11 +1677,11 @@ $("btnCopy").onclick=function(){
 var rT;addEventListener("resize",function(){clearTimeout(rT);rT=setTimeout(function(){if(VIEW==="main")render()},150)});
 
 // ---------- load / simpan ----------
-var SNAPS={ots:null,po:null,tr:null,nav:null,wms:null,pic:null},SRCS={ots:"",po:"",tr:"",nav:"",wms:"",pic:""},ALLK=["ots","po","tr","nav","wms","pic"],LBL={ots:"OUTSTANDING NP",po:"PURCHASE ORDER (PO)",tr:"TRANSFER REQUEST (TR)",nav:"STOK NAV (SISTEM)",wms:"STOK WMS (FISIK)",pic:"PIC SUPPLIER"};
+var SNAPS={ots:null,po:null,tr:null,oto:null,nav:null,wms:null,pic:null},SRCS={ots:"",po:"",tr:"",oto:"",nav:"",wms:"",pic:""},ALLK=["ots","po","tr","oto","nav","wms","pic"],LBL={ots:"OUTSTANDING NP",po:"PURCHASE ORDER (PO)",tr:"TRANSFER REQUEST (TR)",oto:"OUTSTANDING TRANSFER OUT",nav:"STOK NAV (SISTEM)",wms:"STOK WMS (FISIK)",pic:"PIC SUPPLIER"};
 KINDS.pic={name:"List PIC Supplier"};
 function cards(){ALLK.forEach(function(k){card(k,LBL[k])})}
 function card(kind,label){
-  var c=$({ots:"cardOTS",po:"cardPO",tr:"cardTR",nav:"cardNAV",wms:"cardWMS",pic:"cardPIC"}[kind]);c.innerHTML="";var sn=SNAPS[kind];c.className="srccard"+(sn?"":" none");
+  var c=$({ots:"cardOTS",po:"cardPO",tr:"cardTR",oto:"cardOTO",nav:"cardNAV",wms:"cardWMS",pic:"cardPIC"}[kind]);c.innerHTML="";var sn=SNAPS[kind];c.className="srccard"+(sn?"":" none");
   var h=el("div",{cls:"h"});h.appendChild(el("span",null,label));var p=el("span",{cls:"pill"});h.appendChild(p);c.appendChild(h);
   if(!sn){p.textContent="Belum ada";p.className="pill old";c.appendChild(el("div",{cls:"d"},"–"));c.appendChild(el("div",{cls:"k"},"TARIK REPORT"));c.appendChild(el("div",{cls:"r"},KINDS[kind].name));return}
   if(kind==="pic"){p.textContent="Master";var bs={};sn.rows.forEach(function(r){bs[r[3]]=1});c.appendChild(el("div",{cls:"d"},fn(sn.rows.length)+" PIC · "+fn(Object.keys(bs).length)+" brand"));c.appendChild(el("div",{cls:"k"},"DATA MASTER"));c.appendChild(el("div",{cls:"r"},"List PIC Supplier per brand"));c.appendChild(el("div",{cls:"s"},fn(D?D.cntPIC:0)+" item OTS punya PIC · "+SRCS[kind]));return}
@@ -1612,7 +1690,7 @@ function card(kind,label){
     c.appendChild(el("div",{cls:"d"},st.d.getDate()+" "+MN[st.d.getMonth()]+" "+st.d.getFullYear()+(st.time?" pukul "+st.time:"")))}
   else{p.textContent="–";c.appendChild(el("div",{cls:"d"},"–"))}
   c.appendChild(el("div",{cls:"k"},"TARIK REPORT"));c.appendChild(el("div",{cls:"r"},KINDS[kind].name));
-  var extra0=kind==="ots"?((D&&D.store?D.store+" · ":"")+fn(sn.rows.length)+" item"):kind==="po"?(fn(D?D.cntPO:0)+" item NP terisi nomor PO dari report ini"):kind==="tr"?(fn(D?D.cntTR:0)+" item NP terisi nomor TR dari report ini"):(fn(sn.rows.length)+" kode item");
+  var extra0=kind==="ots"?((D&&D.store?D.store+" · ":"")+fn(sn.rows.length)+" item"):kind==="po"?(fn(D?D.cntPO:0)+" item NP terisi nomor PO dari report ini"):kind==="tr"?(fn(D?D.cntTR:0)+" item NP terisi nomor TR dari report ini"):kind==="oto"?(fn(sn.rows.length)+" baris TO · "+fn(tdnRows().filter(function(x){return x.sold}).length)+" item terjual"):(fn(sn.rows.length)+" kode item");
   if(kind!=="ots"){var extra=extra0;c.appendChild(el("div",{cls:"s"},extra+" · "+SRCS[kind]))}
 }
 /* ===== Monitoring PO & TR: semua baris Report PO By Date & TR Status Detail, ditandai Terjual / Stock ===== */
@@ -1623,7 +1701,7 @@ function monBuild(all,lines){var t0=new Date(),D0=new Date(t0.getFullYear(),t0.g
   var NPI={};lines.forEach(function(o){if(!NPI[o.np])NPI[o.np]=o});
   var out=[];
   function stOf(oq,rq,ds){if(oq>0&&rq>=oq)return "Sudah datang";if(/CANCEL|CLOSE|EXPIRE/i.test(ds||""))return rq>0?"Partial (dokumen ditutup)":"Batal / Expired";if(rq>0)return "Partial";return "Belum datang"}
-  function push(x){var nps=x.nps||[];x.use=nps.length?"Terjual":"Stock";x.nm=x.rn||nm[x.item]||"";x.cat=x.rc2||ct[x.item]||"";x.mb=norm(x.mb||"");x.sisa=Math.max(0,x.oq-x.rq);x.stat=stOf(x.oq,x.rq,x.ds);
+  function push(x){var nps=x.nps||[];x.use=nps.length||/(^|[^A-Z0-9])TJ([^A-Z0-9]|$)/i.test(x.cm||"")?"Terjual":"Stock";x.nm=x.rn||nm[x.item]||"";x.cat=x.rc2||ct[x.item]||"";x.mb=norm(x.mb||"");x.sisa=Math.max(0,x.oq-x.rq);x.stat=stOf(x.oq,x.rq,x.ds);
     var l=nps.map(function(n){return NPI[n]}).filter(Boolean)[0];x.np=nps.join(", ");x.cust=l?norm(l.cust):"";
     var pm=String(x.cm||"").match(/PDD\s*[:.]?\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/i);x.pdSrc="";x.pd=null;
     if(x.use==="Terjual"){if(pm){var yy=+pm[3];if(yy<100)yy+=2000;x.pd=new Date(yy,+pm[2]-1,+pm[1]);x.pdSrc="comment"}else if(l&&l.pdD){x.pd=l.pdD;x.pdSrc="NP"}}
@@ -1780,7 +1858,7 @@ $("monXls").onclick=function(){if(!MONCUR.length){toast("Tidak ada baris untuk d
   if(DLNS){DLNS.save({filename:fnm,data:blob}).then(ok,function(e){if(e&&e.code!=="declined")toast("Gagal mengunduh ("+(e&&e.code||"error")+").")})}
   else{try{var u=URL.createObjectURL(blob),a=el("a",{href:u,download:fnm});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);ok()}catch(e){toast("Unduh tidak tersedia di tampilan ini.")}}
 };
-$("tabMON").onclick=function(){setView("mon")};
+$("tabMON").onclick=function(){setView("mon")};$("tabTDN").onclick=function(){setView("tdn")};
 /* WA Vendor dari Monitoring PO & TR: hanya PO/TR yang belum lengkap (belum datang / partial) sesuai filter */
 function monAsItem(x){var nps=String(x.np||"").split(/,\s*/).filter(Boolean);var o={t:{src:x.kind},itemNo:x.item,item:x.nm||x.item,brand:x.br||"",mbrand:x.mb||"",vendor:x.ven,cm:x.cm||"",srcSt:x.rq>0?"Partial":"Belum datang"};
   if(x.kind==="PO"){o.po=x.no;o.poR={po:x.no,oq:x.oq,rq:x.rq,st:x.ds,vendor:x.ven}}else{o.trNo=x.no;o.trR={tr:x.no,q:x.oq,tiQ:x.rq,st:x.ds,fromC:x.ven,fromN:""};o.trFrom=x.ven}
@@ -1795,6 +1873,102 @@ $("monWa").onclick=function(){var OPEN=MONCUR.filter(function(x){return x.open})
     var BS={};TA.forEach(function(x){var s=siteOf(x.o);(BS[s]=BS[s]||[]).push(x)});Object.keys(BS).sort().forEach(function(s){GT.push({brand:"OTS TR ke "+s,items:BS[s],pics:[Object.assign({sup:s},ADM)],seen:{}})})}
   vendorPopup(GT.concat(GP),fn(GP.length)+" brand/vendor · "+fn(POs.length)+" item PO"+(TRs.length?" + "+fn(TRs.length)+" item TR dari DC/cabang (ke Admin CUG)":"")+". Hanya PO/TR yang belum lengkap (Belum datang / Partial) sesuai filter Monitoring yang sedang aktif. Pesan sudah terisi, tinggal tekan kirim di WhatsApp.","WA Vendor · Monitoring PO & TR")};
 
+/* ===== Penandaan Item Terjual: Outstanding Transfer Out dicompare dengan Transfer Request Status Detail ===== */
+function elc(tag,attrs,child){var e=el(tag,attrs);e.appendChild(child);return e}
+var TDNF={use:["Terjual"],site:[],lm:[],q:""},TDNSEL={},TDNCUR=null,TDNC=null,TDNCK="";
+function tdnPdd(cm){var m=norm(cm).match(/PDD+\s*:?\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/i);if(!m)return null;var y=+m[3];if(y<100)y+=2000;var d=new Date(y,+m[2]-1,+m[1]);return isNaN(d)?null:d}
+function tdnD(v){if(!v)return null;if(v instanceof Date)return v;var m=String(v).match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null}
+function tdnRows(){
+  var ck=[SNAPS.oto,SNAPS.tr,D];if(TDNC&&TDNC.k[0]===ck[0]&&TDNC.k[1]===ck[1]&&TDNC.k[2]===ck[2])return TDNC.v;
+  var out=[];if(!SNAPS.oto){TDNC={k:ck,v:out};return out}
+  var T=SNAPS.tr?toObjs(SNAPS.tr,"tr"):[],byTO={},byTR={};
+  T.forEach(function(t){var it=norm(t.item);if(t.to){var k=norm(t.to)+"|"+it;if(!byTO[k])byTO[k]=t}var k2=norm(t.tr)+"|"+it;if(!byTR[k2])byTR[k2]=t});
+  var NPM={};if(D)D.nps.forEach(function(n){NPM[n.np]=n});
+  toObjs(SNAPS.oto,"oto").forEach(function(o,i){var it=norm(o.item),t=byTO[norm(o.oto)+"|"+it]||byTR[norm(o.ato)+"|"+it]||null;
+    var cm=norm(t&&t.cm||o.cm),cs=t?norm(t.cs):"",sold=/^terjual$/i.test(cs)||/(^|[^A-Z0-9])TJ([^A-Z0-9]|$)/i.test(cm)||/(^|[^A-Z0-9])TJ([^A-Z0-9]|$)/i.test(norm(o.cm));
+    var np=(t&&norm(t.np))||((cm.toUpperCase().match(/MS\d{16}/)||[])[0])||"",n=np?NPM[np]:null;
+    var ots="";if(n){var q=0,f=false;n.lines.forEach(function(l){if(norm(l.itemNo)===it){q+=num(l.osN);f=true}});if(f)ots=q}
+    var typ=n?(n.sub==="Amsen"?"Amsen":"Delivery"):(/AMSEN/i.test(cm)?"Amsen":(np?"Delivery":""));
+    out.push({k:norm(o.oto)+"|"+it+"|"+i,sold:sold,cs:sold&&!/^terjual$/i.test(cs)?"Terjual (comment TJ)":(cs||(t?"Stock":"TR tidak ditemukan")),tr:t?norm(t.tr):norm(o.ato),to:norm(o.oto),gi:norm(o.gi),dO:norm(o.do),lm:norm(o.lm),doD:tdnD(o.doD),pd:tdnD(o.pd),
+      fromC:norm(o.fromC),fromN:norm(o.fromN),item:it,nm:norm(o.nm).replace(/\s+/g," "),q:num(o.q),ots:ots,np:np,cust:n?n.cust:"",pdd:(n&&n.pdD)||tdnPdd(cm),typ:typ,cm:cm,nf:!!(np&&!n),hasT:!!t});
+  });
+  out.sort(function(a,b){return (b.sold?1:0)-(a.sold?1:0)||((a.pdd?+a.pdd:9e15)-(b.pdd?+b.pdd:9e15))||(a.tr<b.tr?-1:a.tr>b.tr?1:0)||(a.item<b.item?-1:1)});
+  TDNC={k:ck,v:out};return out;
+}
+function tdnSite(x){return (x.fromN||x.fromC||"-")}
+function tdnFilt(L){var q=TDNF.q.toLowerCase();return L.filter(function(x){if(TDNF.use.length&&TDNF.use.indexOf(x.sold?"Terjual":"Stock")<0)return false;if(TDNF.site.length&&TDNF.site.indexOf(tdnSite(x))<0)return false;if(TDNF.lm.length&&TDNF.lm.indexOf(x.lm||"(tanpa LM)")<0)return false;
+  return !q||[x.tr,x.to,x.dO,x.lm,x.item,x.nm,x.np,x.cust,x.cm,tdnSite(x)].join(" ").toLowerCase().indexOf(q)>=0})}
+function d2(d){return d?("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear():"-"}
+function tdnStore(){var s=D&&D.store?D.store:"";var m=s.match(/^\s*(\d+)\s*-\s*(.*)$/);return m?m[1]+" — "+m[2]:(s||"10005 — MITRA10 PERCETAKAN NEGARA")}
+function tdnStamp(){var t=new Date();return d2(t)+" "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)}
+function tdnSrc(){var st=SNAPS.oto?reportStamp(SNAPS.oto.info):null;return "Sumber: Outstanding Transfer Out"+(st?" ("+d2(st.d)+(st.time?" "+st.time.replace(".",":"):"")+")":"")+" · Transfer Request Status Detail · Kontrol Outstanding Penjualan"}
+function tdnFields(x){return [["Store",tdnStore(),1],["No TR",x.tr||"-"],["Dari site",(x.fromC?x.fromC+" — ":"")+(x.fromN||"-")],["Customer",x.cust||"-"],["Type NP (Delivery/Amsen)",x.typ||"-",1]]}
+function tdnForm(x){var f=el("div",{cls:"tfm"});f.appendChild(el("h3",null,"FORM ITEM SOLD"));f.appendChild(el("div",{cls:"sub"},"Penandaan Item Terjual · Transfer Masuk (TO)"));
+  var hl=el("div",{cls:"thl"}),h1=el("div"),h2=el("div");h1.appendChild(el("span",null,"PDD"));h1.appendChild(el("b",null,d2(x.pdd)));h2.appendChild(el("span",null,"NP (MS)"));h2.appendChild(el("b",null,x.np||"-"));hl.appendChild(h1);hl.appendChild(h2);f.appendChild(hl);
+  tdnFields(x).forEach(function(r){var kv=el("div",{cls:"kv"});kv.appendChild(el("b",null,r[0]));kv.appendChild(el("span",{cls:"v"+(r[2]?" n":"")},r[1]));f.appendChild(kv)});
+  var t=el("table"),h=el("tr");["No","Item No","Deskripsi","Qty TO","Qty OTS NP","PDD","Batch No"].forEach(function(c){h.appendChild(el("th",null,c))});var th=el("thead");th.appendChild(h);t.appendChild(th);
+  var tb=el("tbody"),r=el("tr");[["1"],[x.item],[x.nm,"l"],[fn(x.q),"big"],[x.ots===""?"-":fn(x.ots),"big"],[d2(x.pdd)],[""]].forEach(function(c){r.appendChild(el("td",{cls:c[1]||""},c[0]))});tb.appendChild(r);t.appendChild(tb);f.appendChild(t);
+  f.appendChild(el("div",{cls:"ft"},tdnSrc()));return f}
+function renderTDN(){
+  var L=tdnRows(),S=L.filter(function(x){return x.sold});
+  $("tabTDNS").textContent=SNAPS.oto?fn(S.length)+" item terjual":"Transfer masuk · tandaan PDF";
+  $("tdnHint").textContent="Upload Outstanding Transfer Out (barang yang sedang dikirim ke toko). Setiap baris dicocokkan ke Transfer Request Status Detail lewat TO No + Item. Item terjual = Cust Store \"Terjual\" atau comment berisi TJ (termasuk \"TJ_PESANAN CUSTOMER\"); Customer (CT) dan Stock tanpa TJ tidak dibuatkan tandaan. Customer, Type NP dan PDD diambil dari Report Outstanding Nota Penjualan (bila NP tidak ditemukan, PDD dari comment).";
+  var K=$("tdnKpi");K.innerHTML="";[[fn(L.length),"Baris Outstanding TO"],[fn(S.length),"Item terjual (tandaan)"],[fn(Object.keys(S.reduce(function(a,x){if(x.np)a[x.np]=1;return a},{})).length),"NP terkait"],[fn(L.length-S.length),"Stock / Customer"]].forEach(function(k){var d=el("div");d.appendChild(el("b",null,k[0]));d.appendChild(el("span",null,k[1]));K.appendChild(d)});
+  var u=$("tdnUseW");u.innerHTML="";var cu={Terjual:S.length,Stock:L.length-S.length};u.appendChild(mfBtn("Peruntukan",["Terjual","Stock"],TDNF.use,function(v){TDNF.use=v;renderTDN()},cu));
+  var cl={};L.filter(function(x){return !TDNF.use.length||TDNF.use.indexOf(x.sold?"Terjual":"Stock")>=0}).forEach(function(x){var k=x.lm||"(tanpa LM)";cl[k]=(cl[k]||0)+1});var lw=$("tdnLmW");lw.innerHTML="";lw.appendChild(mfBtn("No LM",Object.keys(cl).sort(),TDNF.lm,function(v){TDNF.lm=v;renderTDN()},cl));
+  var cs={};L.forEach(function(x){var s=tdnSite(x);cs[s]=(cs[s]||0)+1});var sw=$("tdnSiteW");sw.innerHTML="";sw.appendChild(mfBtn("Dari site",Object.keys(cs).sort(),TDNF.site,function(v){TDNF.site=v;renderTDN()},cs));
+  var F=tdnFilt(L),tb=$("tdnTbl");tb.innerHTML="";
+  if(!SNAPS.oto){$("tdnInfo").textContent="";tb.appendChild(elc("tbody",null,elc("tr",null,el("td",{cls:"empty",style:"padding:18px"},"Belum ada data. Klik Upload Data lalu pilih file Outstanding Transfer Out (dan Transfer Request Status Detail terbaru)."))));$("tdnPrev").innerHTML="";return}
+  var sel=Object.keys(TDNSEL).filter(function(k){return TDNSEL[k]&&F.some(function(x){return x.k===k&&x.sold})});
+  $("tdnInfo").textContent=fn(F.length)+" baris"+(sel.length?" · "+fn(sel.length)+" dipilih":"")+(SNAPS.tr?"":" · Transfer Request Status Detail belum diupload");
+  $("tdnPdf").textContent="⬇ Download PDF ("+fn(sel.length||F.filter(function(x){return x.sold}).length)+" tandaan)";
+  var hd=el("thead"),hr=el("tr");["","No TR / TO / LM","Dari site","Item","Qty TO / OTS NP","NP · Customer","PDD","Status"].forEach(function(c){hr.appendChild(el("th",null,c))});hd.appendChild(hr);tb.appendChild(hd);
+  var body=el("tbody");if(!TDNCUR||!F.some(function(x){return x.k===TDNCUR}))TDNCUR=(F.filter(function(x){return x.sold})[0]||F[0]||{}).k||null;
+  F.slice(0,600).forEach(function(x){var tr=el("tr",{cls:(x.k===TDNCUR?"cur ":"")+(x.sold?"":"stk")});
+    var c0=el("td");if(x.sold){var cb=el("input",{type:"checkbox",title:"Pilih untuk dicetak"});cb.checked=!!TDNSEL[x.k];cb.onclick=function(e){e.stopPropagation();TDNSEL[x.k]=cb.checked;renderTDN()};c0.appendChild(cb)}tr.appendChild(c0);
+    var a=el("td");a.appendChild(el("div",{style:"font-weight:700"},x.tr));a.appendChild(el("div",{cls:"hint",style:"margin:0"},x.to));if(x.lm)a.appendChild(el("div",{cls:"hint",style:"margin:0"},x.lm));tr.appendChild(a);
+    tr.appendChild(el("td",null,tdnSite(x)));
+    var b=el("td");b.appendChild(el("div",{style:"font-weight:700"},x.item));b.appendChild(el("div",{style:"max-width:230px"},x.nm));tr.appendChild(b);
+    var qd=el("td",{style:"text-align:right;white-space:nowrap"});qd.appendChild(el("div",{style:"font-weight:700;font-size:13px"},fn(x.q)));qd.appendChild(el("div",{cls:"hint",style:"margin:0"},"OTS NP "+(x.ots===""?"-":fn(x.ots))));tr.appendChild(qd);
+    var c=el("td");c.appendChild(el("div",{style:"font-weight:600"},x.np||"-"));c.appendChild(el("div",{cls:"hint",style:"margin:0"},(x.cust||(x.nf?"NP tidak ada di Outstanding NP":""))+(x.typ?" · "+x.typ:"")));tr.appendChild(c);tr.appendChild(el("td",{style:"white-space:nowrap;font-weight:700"},d2(x.pdd)));
+    tr.appendChild(elc("td",null,el("span",{cls:"pill"+(x.sold?"":" old"),style:"white-space:nowrap"},x.sold?"Terjual":x.cs)));
+    tr.onclick=function(){TDNCUR=x.k;renderTDN()};body.appendChild(tr)});
+  if(!F.length)body.appendChild(elc("tr",null,el("td",{colspan:"8",cls:"empty",style:"padding:18px"},"Tidak ada baris sesuai filter.")));
+  if(F.length>600)body.appendChild(elc("tr",null,el("td",{colspan:"8",cls:"hint"},"Menampilkan 600 baris pertama. Persempit dengan filter / cari.")));
+  tb.appendChild(body);
+  var cur=F.filter(function(x){return x.k===TDNCUR})[0],pv=$("tdnPrev");pv.innerHTML="";
+  if(cur&&cur.sold)pv.appendChild(tdnForm(cur));else pv.appendChild(el("div",{cls:"hint",style:"padding:20px;text-align:center"},cur?"Baris ini bukan item terjual, tidak dibuatkan tandaan.":"Pilih baris item terjual."));
+}
+$("tdnQ").oninput=function(){TDNF.q=this.value;renderTDN()};
+$("tdnAll").onclick=function(){tdnFilt(tdnRows()).forEach(function(x){if(x.sold)TDNSEL[x.k]=true});renderTDN()};
+$("tdnNone").onclick=function(){TDNSEL={};renderTDN()};
+$("tdnPdf").onclick=function(){
+  var F=tdnFilt(tdnRows()).filter(function(x){return x.sold}),sel=F.filter(function(x){return TDNSEL[x.k]});var P=sel.length?sel:F;
+  if(!P.length){alert("Tidak ada item terjual untuk dicetak.");return}
+  if(!window.jspdf||!window.jspdf.jsPDF){alert("Library PDF belum termuat. Cek koneksi internet lalu muat ulang halaman.");return}
+  var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"}),W=210,HH=148.5,stamp=tdnStamp(),src=tdnSrc(),store=tdnStore();
+  P.forEach(function(x,i){if(i&&i%2===0)doc.addPage();var y0=(i%2)*HH;tdnDraw(doc,x,8,y0+7,W-16,HH-14,stamp,src,store);
+    if(i%2===0){doc.setLineDashPattern([1.5,1.5],0);doc.setDrawColor(150);doc.setLineWidth(0.2);doc.line(4,HH,W-4,HH);doc.setLineDashPattern([],0);doc.setFontSize(6.5);doc.setTextColor(140);doc.text("- - potong di sini - -",W-6,HH-1,{align:"right"});doc.setTextColor(0)}});
+  var t=new Date();doc.save("Tandaan_Item_Terjual_"+t.getFullYear()+("0"+(t.getMonth()+1)).slice(-2)+("0"+t.getDate()).slice(-2)+"_"+("0"+t.getHours()).slice(-2)+("0"+t.getMinutes()).slice(-2)+".pdf");
+};
+function tdnDraw(doc,x,X,Y,W,H,stamp,src,store){
+  doc.setDrawColor(0);doc.setLineWidth(0.8);doc.rect(X,Y,W,H);var p=6,cx=X+W/2,y=Y+11,lx=X+p,rw=W-2*p;
+  doc.setTextColor(0);doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("FORM ITEM SOLD",cx,y,{align:"center"});y+=5.5;
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text("Penandaan Item Terjual · Transfer Masuk (TO)",cx,y,{align:"center"});y+=3.5;
+  /* highlight PDD & NP (MS): blok hitam, tulisan putih besar */
+  var w1=rw*0.4-2,w2=rw*0.6-2,hh=17;
+  [[lx,w1,"PDD",d2(x.pdd)],[lx+w1+4,w2,"NP (MS)",x.np||"-"]].forEach(function(b){doc.setFillColor(17,17,17);doc.rect(b[0],y,b[1],hh,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(8);doc.text(b[2],b[0]+b[1]/2,y+5,{align:"center"});
+    var fs=b[2]==="PDD"?22:19;doc.setFontSize(fs);while(doc.getTextWidth(b[3])>b[1]-4&&fs>10){fs--;doc.setFontSize(fs)}doc.text(b[3],b[0]+b[1]/2,y+13.6,{align:"center"})});
+  doc.setTextColor(0);y+=hh+1;
+  var F=tdnFields(x);F.forEach(function(r){if(r[0]==="Store")r[1]=store});var vx=X+p+50;doc.setLineWidth(0.25);
+  F.forEach(function(r){y+=7.6;doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.text(r[0],lx,y);doc.setFont("helvetica",r[2]?"normal":"bold");doc.setFontSize(r[0]==="Customer"?12:10.5);var v=doc.splitTextToSize(String(r[1]),rw-50)[0];doc.text(v,vx,y);doc.line(lx,y+2.4,lx+rw,y+2.4)});
+  y+=8;var cols=[["No",9],["Item No",23],["Deskripsi",0],["Qty TO",17],["Qty OTS NP",20],["PDD",24],["Batch No",24]],fix=cols.reduce(function(a,c){return a+c[1]},0);cols[2][1]=rw-fix;
+  doc.setLineWidth(0.4);var cxp=lx;
+  cols.forEach(function(c){doc.setFillColor(228,228,228);doc.setDrawColor(0);doc.rect(cxp,y,c[1],8,"FD");doc.setTextColor(0);doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(c[0],cxp+c[1]/2,y+5.3,{align:"center"});cxp+=c[1]});y+=8;
+  doc.setFontSize(9.5);var nm=doc.splitTextToSize(x.nm,cols[2][1]-3),rh=Math.max(20,nm.length*4.4+6),vals=["1",x.item,"",fn(x.q),x.ots===""?"-":fn(x.ots),d2(x.pdd),""];cxp=lx;
+  cols.forEach(function(c,i){doc.setDrawColor(0);doc.rect(cxp,y,c[1],rh);doc.setTextColor(0);if(i===2){doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.text(nm,cxp+1.8,y+(rh-nm.length*4.4)/2+3.4)}else{var big=i===3||i===4;doc.setFont("helvetica","bold");doc.setFontSize(big?15:10);doc.text(vals[i],cxp+c[1]/2,y+rh/2+(big?2:1.4),{align:"center"})}cxp+=c[1]});
+  doc.setFont("helvetica","normal");doc.setFontSize(6.8);doc.setTextColor(60);doc.text(doc.splitTextToSize(src,rw)[0],cx,Y+H-3.5,{align:"center"});doc.setTextColor(0);
+}
 function applyAll(){
   if(!SNAPS.ots){if(SNAPS.po||SNAPS.tr){D=D||null}return}
   PICIDX=null;PICC={};D=build(SNAPS);D.cntPIC=D.lines.filter(function(o){return picFor(o).length}).length;cards();OPEN={};render();
@@ -1806,7 +1980,7 @@ function readFile(f){return new Promise(function(res,rej){var rd=new FileReader(
   var wb=XLSX.read(new Uint8Array(e.target.result),{type:"array",cellDates:true});
   var aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});
   if(aoa.slice(0,15).some(function(r){return (r||[]).some(function(c){return norm(c).toUpperCase()==="PIC SUPPLIER"})})){res({kind:"pic",snap:compactPic(wb),name:f.name});return}
-  var kind=detectKind(aoa);if(!kind)throw new Error(f.name+": bukan Report Outstanding Nota Penjualan, Report PO By Date, Transfer Request Status Detail, Inventory Movement, atau Report Stock Warehouse By Location");
+  var kind=detectKind(aoa);if(!kind)throw new Error(f.name+": bukan Report Outstanding Nota Penjualan, Report PO By Date, Transfer Request Status Detail, Outstanding Transfer Out, Inventory Movement, atau Report Stock Warehouse By Location");
   var sn=(kind==="nav"||kind==="wms")?compactStock(aoa,kind):compactK(aoa,kind);if(kind==="ots"&&!sn.rows.length)throw new Error(f.name+": tidak ada baris NP");
   res({kind:kind,snap:sn,name:f.name})}catch(err){rej(err)}};rd.onerror=function(){rej(new Error("Gagal membaca "+f.name))};rd.readAsArrayBuffer(f)})}
 $("file").onchange=function(){
@@ -1816,11 +1990,11 @@ $("file").onchange=function(){
   Promise.all(fs.map(readFile)).then(function(rs){
     rs.forEach(function(r){SNAPS[r.kind]=r.snap;SRCS[r.kind]="file: "+r.name});
     applyAll();
-    var names={ots:"Outstanding NP",po:"Purchase Order",tr:"Transfer Request",nav:"Stok NAV",wms:"Stok WMS",pic:"PIC Supplier"};msg("Terbaca: "+rs.map(function(r){return names[r.kind]}).join(", ")+".");
+    var names={ots:"Outstanding NP",po:"Purchase Order",tr:"Transfer Request",oto:"Outstanding Transfer Out",nav:"Stok NAV",wms:"Stok WMS",pic:"PIC Supplier"};msg("Terbaca: "+rs.map(function(r){return names[r.kind]}).join(", ")+".");
     var i=0;(function next(){if(i<rs.length){saveShared(rs[i].kind,rs[i].snap,rs[i].name).then(function(ok){if(ok===false)return;i++;next()})}})();
   },function(err){msg("Gagal: "+err.message)});
 };
-var CHK={ots:250,po:1000,tr:1000,nav:3000,wms:3000,pic:1000},PFX={ots:"",po:"po_",tr:"tr_",nav:"nav_",wms:"wms_",pic:"pic_"};
+var CHK={ots:250,po:1000,tr:1000,oto:1000,nav:3000,wms:3000,pic:1000},PFX={ots:"",po:"po_",tr:"tr_",oto:"oto_",nav:"nav_",wms:"wms_",pic:"pic_"};
 function saveShared(kind,snap,name){
   if(!db){msg("Data tampil di layar ini saja (penyimpanan bersama tidak tersedia).");return Promise.resolve()}
   if(canWrite===false){msg("Data tampil di layar ini saja. Hanya pemilik/editor yang bisa menyimpan untuk semua orang.");return Promise.resolve()}
@@ -2159,7 +2333,7 @@ var lastLoad=Date.now();document.addEventListener("visibilitychange",function(){
 /* ===== Responsif per ukuran layar ===== */
 @media(min-width:701px){.srcrow{display:grid!important;gap:10px!important}.srcrow .srccard{min-width:0!important;max-width:none!important;width:auto!important;margin:0!important}.srcrow .uplbox{grid-column:1/-1!important;max-width:none!important;width:auto!important;margin:0!important}}
 @media(min-width:701px) and (max-width:1099px){.srcrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1100px){.srcrow{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1100px){.srcrow{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(min-width:1400px){body{zoom:1.1}.wrap{max-width:1440px!important}}
 @media(min-width:1800px){body{zoom:1.22}.wrap{max-width:1500px!important}}
 html.capnz body{zoom:1!important}
