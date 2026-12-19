@@ -1906,8 +1906,8 @@ function tdnFields(x){return [["Store",tdnStore(),1],["No TR",x.tr||"-"],["Dari 
 function tdnForm(x){var f=el("div",{cls:"tfm"});f.appendChild(el("h3",null,"FORM ITEM SOLD"));f.appendChild(el("div",{cls:"sub"},"Penandaan Item Terjual · Transfer Masuk (TO)"));
   var hl=el("div",{cls:"thl"}),h1=el("div"),h2=el("div");h1.appendChild(el("span",null,"PDD"));h1.appendChild(el("b",null,d2(x.pdd)));h2.appendChild(el("span",null,"NP (MS)"));h2.appendChild(el("b",null,x.np||"-"));hl.appendChild(h1);hl.appendChild(h2);f.appendChild(hl);
   tdnFields(x).forEach(function(r){var kv=el("div",{cls:"kv"});kv.appendChild(el("b",null,r[0]));kv.appendChild(el("span",{cls:"v"+(r[2]?" n":"")},r[1]));f.appendChild(kv)});
-  var t=el("table"),h=el("tr");["No","Item No","Deskripsi","Qty TO","Qty OTS NP","PDD","Batch No"].forEach(function(c){h.appendChild(el("th",null,c))});var th=el("thead");th.appendChild(h);t.appendChild(th);
-  var tb=el("tbody"),r=el("tr");[["1"],[x.item],[x.nm,"l"],[fn(x.q),"big"],[x.ots===""?"-":fn(x.ots),"big"],[d2(x.pdd)],[""]].forEach(function(c){r.appendChild(el("td",{cls:c[1]||""},c[0]))});tb.appendChild(r);t.appendChild(tb);f.appendChild(t);
+  var t=el("table"),h=el("tr");["No","Item No","Deskripsi","Qty OTS NP","Qty Fisik","PDD","Batch No"].forEach(function(c){h.appendChild(el("th",null,c))});var th=el("thead");th.appendChild(h);t.appendChild(th);
+  var tb=el("tbody"),r=el("tr");[["1"],[x.item],[x.nm,"l"],[x.ots===""?"-":fn(x.ots),"big"],[""],[d2(x.pdd)],[""]].forEach(function(c){r.appendChild(el("td",{cls:c[1]||""},c[0]))});tb.appendChild(r);t.appendChild(tb);f.appendChild(t);
   f.appendChild(el("div",{cls:"ft"},tdnSrc()));return f}
 function renderTDN(){
   var L=tdnRows(),S=L.filter(function(x){return x.sold});
@@ -1962,10 +1962,10 @@ function tdnDraw(doc,x,X,Y,W,H,stamp,src,store){
   doc.setTextColor(0);y+=hh+1;
   var F=tdnFields(x);F.forEach(function(r){if(r[0]==="Store")r[1]=store});var vx=X+p+50;doc.setLineWidth(0.25);
   F.forEach(function(r){y+=7.6;doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.text(r[0],lx,y);doc.setFont("helvetica",r[2]?"normal":"bold");doc.setFontSize(r[0]==="Customer"?12:10.5);var v=doc.splitTextToSize(String(r[1]),rw-50)[0];doc.text(v,vx,y);doc.line(lx,y+2.4,lx+rw,y+2.4)});
-  y+=8;var cols=[["No",9],["Item No",23],["Deskripsi",0],["Qty TO",17],["Qty OTS NP",20],["PDD",24],["Batch No",24]],fix=cols.reduce(function(a,c){return a+c[1]},0);cols[2][1]=rw-fix;
+  y+=8;var cols=[["No",9],["Item No",23],["Deskripsi",0],["Qty OTS NP",20],["Qty Fisik",22],["PDD",24],["Batch No",24]],fix=cols.reduce(function(a,c){return a+c[1]},0);cols[2][1]=rw-fix;
   doc.setLineWidth(0.4);var cxp=lx;
   cols.forEach(function(c){doc.setFillColor(228,228,228);doc.setDrawColor(0);doc.rect(cxp,y,c[1],8,"FD");doc.setTextColor(0);doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(c[0],cxp+c[1]/2,y+5.3,{align:"center"});cxp+=c[1]});y+=8;
-  doc.setFontSize(9.5);var nm=doc.splitTextToSize(x.nm,cols[2][1]-3),rh=Math.max(20,nm.length*4.4+6),vals=["1",x.item,"",fn(x.q),x.ots===""?"-":fn(x.ots),d2(x.pdd),""];cxp=lx;
+  doc.setFontSize(9.5);var nm=doc.splitTextToSize(x.nm,cols[2][1]-3),rh=Math.max(20,nm.length*4.4+6),vals=["1",x.item,"",x.ots===""?"-":fn(x.ots),"",d2(x.pdd),""];cxp=lx;
   cols.forEach(function(c,i){doc.setDrawColor(0);doc.rect(cxp,y,c[1],rh);doc.setTextColor(0);if(i===2){doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.text(nm,cxp+1.8,y+(rh-nm.length*4.4)/2+3.4)}else{var big=i===3||i===4;doc.setFont("helvetica","bold");doc.setFontSize(big?15:10);doc.text(vals[i],cxp+c[1]/2,y+rh/2+(big?2:1.4),{align:"center"})}cxp+=c[1]});
   doc.setFont("helvetica","normal");doc.setFontSize(6.8);doc.setTextColor(60);doc.text(doc.splitTextToSize(src,rw)[0],cx,Y+H-3.5,{align:"center"});doc.setTextColor(0);
 }
