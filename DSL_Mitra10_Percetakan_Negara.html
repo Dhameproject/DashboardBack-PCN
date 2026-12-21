@@ -633,7 +633,7 @@ td.empty-cell { text-align: center; color: var(--muted); padding: 24px; }
       </div>
       <div id="tpl-msg" hidden></div>
       <div class="cols" id="col-guide"></div>
-      <p class="note">Kolom <b>STATUS DSL</b> dan <b>Delivery Parameter</b> boleh dikosongkan: dashboard akan menghitungnya dari Close Date, Promised Delivery Date dan Order Date. Semua kolom, termasuk Cust Name dan Phone Number, disimpan dan ikut keluar di Download Excel tab All Data Pengiriman.</p>
+      <p class="note">Kolom <b>STATUS DSL</b> wajib diisi (EARLY / ONTIME / LATE / OTS): status Late, On time, Early dan Outstanding hanya dibaca dari kolom ini, tidak dihitung dari Close Date ataupun Posting Date. Baris dengan STATUS DSL kosong dilewati. <b>Delivery Parameter</b> boleh dikosongkan: dashboard menghitungnya dari Order Date dan Promised Delivery Date. Semua kolom, termasuk Cust Name dan Phone Number, disimpan dan ikut keluar di Download Excel tab All Data Pengiriman.</p>
     </section>
 
     <details class="card hist-card" id="hist-card">
@@ -1991,7 +1991,7 @@ var SB_KEY = "sb_publishable_KiSRfZUjVh1jW2kai0O0_Q_ZWn4oXT_";
   const GUIDE = [
     ['NPNo', 'wajib', 'Nomor NP'], ['Promised Delivery Date', 'wajib', 'Tanggal janji kirim'], ['Item Name', 'wajib', 'Nama item'],
     ['Close Date', 'penting', 'Kosong = belum close (OTS)'], ['Order Date', 'penting', 'Untuk Delivery Parameter'], ['Item Code', 'disarankan', 'Kunci pengganti data lama'],
-    ['Type NP', 'disarankan', 'Cash&Delivery via Gudang Store, dll.'], ['STATUS DSL', 'opsional', 'EARLY / ONTIME / LATE / OTS'], ['Amsen', 'opsional', 'Yes / No'],
+    ['Type NP', 'disarankan', 'Cash&Delivery via Gudang Store, dll.'], ['STATUS DSL', 'wajib', 'EARLY / ONTIME / LATE / OTS (status hanya dibaca dari kolom ini)'], ['Amsen', 'opsional', 'Yes / No'],
     ['Delivery Parameter', 'opsional', 'Sameday / Next Day / 2 Days / Up 2 Days'], ['Reason, Detail Reason, Comment', 'opsional', 'Keterangan follow up'], ['Store No, Store Name, RM, DNNo, UOM, Qty NP', 'opsional', 'Info pendukung'],
   ];
   $('#col-guide').replaceChildren(...GUIDE.map(([c, lvl, d]) => el('div', {}, el('code', {textContent: c}), el('span', {class: lvl === 'wajib' ? 'req' : 'opt', textContent: lvl.toUpperCase()}), el('span', {class: 'note', style: 'margin:0', textContent: d}))));
@@ -2044,7 +2044,7 @@ var SB_KEY = "sb_publishable_KiSRfZUjVh1jW2kai0O0_Q_ZWn4oXT_";
     const hdr = sheetRows[hdrIdx].map(norm);
     const col = {};
     hdr.forEach((h, i) => { if (MAP[h] && !(MAP[h] in col)) col[MAP[h]] = i; });
-    const missing = [['np', 'NPNo'], ['pd', 'Promised Delivery Date'], ['item', 'Item Name']].filter(([k]) => !(k in col)).map(([, n]) => n);
+    const missing = [['np', 'NPNo'], ['pd', 'Promised Delivery Date'], ['item', 'Item Name'], ['status', 'STATUS DSL']].filter(([k]) => !(k in col)).map(([, n]) => n);
     if (missing.length) throw new Error('Kolom wajib tidak ada: ' + missing.join(', ') + '.');
     const rows = [], skip = {np: 0, pd: 0}, fixed = {status: 0, param: 0};
     for (const raw of sheetRows.slice(hdrIdx + 1)) {
@@ -2054,8 +2054,8 @@ var SB_KEY = "sb_publishable_KiSRfZUjVh1jW2kai0O0_Q_ZWn4oXT_";
       if (!r.np) { skip.np++; continue; }
       if (!r.pd) { skip.pd++; continue; }
       const st = String(r.status || '').toUpperCase().replace(/\s/g, '');
-      const calc = !r.cd ? 'OTS' : r.cd < r.pd ? 'EARLY' : r.cd === r.pd ? 'ONTIME' : 'LATE';
-      if (!VALID.has(st)) { r.status = calc; fixed.status++; } else r.status = st;
+      /* status hanya dari kolom STATUS DSL (tidak dihitung dari Close Date / Posting Date) */
+      if (!VALID.has(st)) { skip.st = (skip.st || 0) + 1; continue; } r.status = st;
       const pn = PVALID[norm(r.param)];
       if (pn) r.param = pn;
       else if (r.od) { const d = days(r.od, r.pd); r.param = d <= 0 ? 'Sameday' : d === 1 ? 'Next Day' : d === 2 ? '2 Days' : 'Up 2 Days'; fixed.param++; }
@@ -2134,6 +2134,7 @@ var SB_KEY = "sb_publishable_KiSRfZUjVh1jW2kai0O0_Q_ZWn4oXT_";
       if (res.skip.np) w.push(int(res.skip.np) + ' baris dilewati karena NPNo kosong.');
       if (res.skip.pd) w.push(int(res.skip.pd) + ' baris dilewati karena Promised Delivery Date kosong atau tidak terbaca.');
       if (res.fixed.status) w.push('STATUS DSL dihitung otomatis untuk ' + int(res.fixed.status) + ' baris.');
+      if (res.skip && res.skip.st) w.push(int(res.skip.st) + ' baris dilewati karena STATUS DSL kosong / tidak dikenal (harus EARLY, ONTIME, LATE atau OTS).');
       if (res.fixed.param) w.push('Delivery Parameter dihitung otomatis untuk ' + int(res.fixed.param) + ' baris.');
     }
     for (const {name, rit} of S.pendingRit) {
