@@ -754,22 +754,28 @@ var SB_KEY = "sb_publishable_KiSRfZUjVh1jW2kai0O0_Q_ZWn4oXT_";
   const RANK = {EARLY: 0, ONTIME: 1, LATE: 2, OTS: 3};
   /* NP + Item + Promised Date, plus the line's occurrence within its own file, so repeated lines in one file are all kept */
   const rowKey = (r, seen) => { const b = r.np + '|' + (r.ic || r.item) + '|' + r.pd; const n = (seen.get(b) || 0) + 1; seen.set(b, n); return b + '#' + n; };
+  const KEEPF = new Set(['status', 'cd', 'pod', 'dn', 'qty', 'pd', 'od', 'param', 'day']); /* field status/pengiriman: selalu dari report terbaru */
   const rebuild = () => {
     const ups = [...S.uploads].sort((a, b) => (a.at < b.at ? -1 : 1));
     const m = new Map();
     for (const u of ups) {
       const parts = [];
       for (let i = 0; i < (u.chunks || 0); i++) { const c = S.chunks.get(u.id + '-' + i); if (c) parts.push(...c); }
-      const seen = new Map();
-      for (const r of parts) {
-        const k = rowKey(r, seen);
-        const old = m.get(k);
-        if (!old) { m.set(k, r); continue; }
-        /* newer upload updates the row, but never wipes text the older row already had */
-        const merged = {...old};
-        for (const [f, v] of Object.entries(r)) if (v !== '' && v != null) merged[f] = v;
-        if (merged.status === 'OTS' && merged.cd) merged.status = merged.cd < merged.pd ? 'EARLY' : merged.cd === merged.pd ? 'ONTIME' : 'LATE';
-        m.set(k, merged);
+      /* NP yang ada di upload lebih baru = sumber kebenaran: semua baris lama NP tsb diganti baris dari report terbaru
+         (status, Close Date, DN, Qty tidak dicampur dengan baris lama). Teks yang hanya ada di data lama
+         (Reason, Detail Reason, Master Brand, dll.) tetap dibawa ke item yang sama bila di report baru kosong. */
+      const seen = new Map(), nps = new Set(parts.map((r) => r.np));
+      const carry = new Map();
+      for (const [k, old] of m) {
+        if (!nps.has(old.np)) continue;
+        const ck = old.np + '|' + (old.ic || old.item), c = carry.get(ck) || {};
+        for (const [f, v] of Object.entries(old)) if (!KEEPF.has(f) && v !== '' && v != null && (c[f] === undefined || c[f] === '')) c[f] = v;
+        carry.set(ck, c); m.delete(k);
+      }
+      for (const r0 of parts) {
+        const c = carry.get(r0.np + '|' + (r0.ic || r0.item)), r = {...r0};
+        if (c) for (const [f, v] of Object.entries(c)) if (r[f] === undefined || r[f] === '' || r[f] == null) r[f] = v;
+        m.set(rowKey(r, seen), r);
       }
     }
     S.rows = [...m.values()];
