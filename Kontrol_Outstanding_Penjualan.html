@@ -26,7 +26,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-app
 .btn.on{background:var(--navy);border-color:var(--navy);color:#fff}
 /* sumber data */
 .srcrow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}
-#rkBar{margin:10px 0}#rkBar .rkcat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--fg3);margin-left:4px}.rkt td,.rkt th{font-size:13px;padding:7px 10px}.rkt tr.rk0 td{color:var(--fg3)}.rkt tfoot td{font-weight:800;border-top:2px solid var(--line)}.rkt tbody tr:hover td{background:#eef6f6}
+#rkBar{margin:10px 0}.rkt tr.rkover td{background:#fde8e6!important;color:#b42318!important}.rkbadge{display:inline-block;margin-left:6px;background:#d92d20;color:#fff;border-radius:999px;font-size:10.5px;padding:1px 6px;vertical-align:middle}
+.rkalert{background:#fde8e6;border:1px solid #f4b4ad;border-left:5px solid #d92d20;color:#8f1d12;border-radius:10px;padding:9px 12px;margin:10px 0 0;font-size:13px}.rkalert b{display:block;font-size:14px;margin-bottom:2px}
+.monalert{background:#fde8e6;border:1px solid #f4b4ad;border-left:5px solid #d92d20;color:#8f1d12;border-radius:10px;padding:9px 12px;margin:10px 0 4px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.monalert b.t{font-size:14px;margin-right:4px}.monalert button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid #e9a39b;background:#fff;color:#8f1d12;border-radius:999px;padding:4px 10px;cursor:pointer}.monalert button.on{background:#d92d20;color:#fff;border-color:#d92d20}
+.monpop .vbox{padding:16px 18px}.mphd b{display:block;font-size:17px;color:#b42318}.mphd span{font-size:12.5px;color:var(--fg3)}.mpsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.mpbox{font:inherit;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:left;cursor:pointer}.mpbox span{display:block;font-size:12px;font-weight:700;color:var(--fg3)}.mpbox b{display:block;font-size:20px}.mpbox small{color:var(--fg3);font-weight:600}.mpbox.on{background:#fde8e6;border-color:#f4b4ad}.mpbox.on b,.mpbox.on span{color:#b42318}
+.mpwrap{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.mptbl{width:100%;border-collapse:collapse;font-size:12.5px}.mptbl th{position:sticky;top:0;background:#0f4a52;color:#fff;text-align:left;padding:7px 8px;font-size:12px}.mptbl td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}.mpft{display:flex;justify-content:flex-end;margin-top:12px}
+.sptyc{display:flex;flex-wrap:wrap;gap:6px}.sptyc .spc{font-size:12.5px}#rkBar .rkcat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--fg3);margin-left:4px}.rkt td,.rkt th{font-size:13px;padding:7px 10px}.rkt tr.rk0 td{color:var(--fg3)}.rkt tfoot td{font-weight:800;border-top:2px solid var(--line)}.rkt tbody tr:hover td{background:#eef6f6}
 .tdnkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.tdnkpi>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.tdnkpi b{display:block;font-size:22px;letter-spacing:-.4px}.tdnkpi span{font-size:11.5px;color:var(--fg3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .tdnwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}.tdnwrap .tblwrap{max-height:70vh}
 #tdnTbl td,#tdnTbl th{font-size:12px;padding:6px 7px;vertical-align:top}#tdnTbl tbody tr{cursor:pointer}#tdnTbl tbody tr.cur td{background:#e8f3f3!important}#tdnTbl tbody tr.stk td{color:var(--fg3)}#tdnTbl input[type=checkbox]{width:16px;height:16px;cursor:pointer}
@@ -538,7 +543,8 @@ body.role-viewer .uplbox{display:none!important}
 
   <div id="viewDet" hidden>
     <div class="card" id="rkCard" style="margin-bottom:14px">
-      <div class="uhead"><div><h2 style="margin:0">Rekap NP per Hari</h2><div class="hint" id="rkHint" style="margin:4px 0 0"></div></div></div>
+      <div class="uhead"><div><h2 style="margin:0">Rekap NP per Hari</h2><div class="hint" id="rkHint" style="margin:4px 0 0"></div></div><button class="btn" id="rkCap" type="button" data-html2canvas-ignore="true" title="Capture kartu ini, lalu Salin gambar untuk di-paste ke WhatsApp">📷 Capture</button></div>
+      <div id="rkWarn"></div>
       <div class="fubar" id="rkBar"></div>
       <div class="tblwrap"><table class="dt rkt" id="rkTbl"></table></div>
     </div>
@@ -568,6 +574,7 @@ body.role-viewer .uplbox{display:none!important}
   <div id="viewMON" hidden>
     <div class="card" style="position:relative">
       <div class="uhead"><div><h2 style="margin:0">Monitoring PO &amp; TR</h2><div class="hint" id="monHint" style="margin:4px 0 0"></div></div></div>
+      <div id="monWarn"></div>
       <div class="fubar" id="monBar"></div>
       <div class="mgextra" id="monFlt">
         <div class="mgxo">
@@ -756,7 +763,7 @@ function build(all){
   var store=(snap.info.join(" ").match(/Store\s*:\s*([^,]+)/)||[])[1]||"";
   var lines=snap.rows.map(function(a){
     var o={};KEYS.forEach(function(k,i){o[k]=a[i]});
-    o.t=typeOf(o.type);o.odD=pdate(o.od);o.pdD=pdate(o.pd);
+    o.t=typeOf(o.type);o.carry=/carry/i.test(norm(o.type));o.odD=pdate(o.od);o.pdD=pdate(o.pd);
     o.osN=num(o.os);o.qtyN=num(o.qty);o.osWN=num(o.osW);o.osPON=num(o.osPO);o.osTRN=num(o.osTR);
     o.vendor=norm(o.vendor);o.trFrom=norm(o.trFrom);o.po=norm(o.po);o.trNo=norm(o.trNo);o.item=norm(o.item);
     o.consi=/^C\//i.test(o.item);o.itemNo=norm(o.itemNo);o.navQ=navM?(navM[o.itemNo]||0):null;o.wmsQ=wmsM?(wmsM[o.itemNo]||0):null;o.wmsLoc=wmsM?(wmsL[o.itemNo]||""):"";var key=norm(o.np)+"|"+o.itemNo;
@@ -1261,7 +1268,7 @@ function renderSP(all){
   [["late","Lewat PDD"],["t","Hari ini"],["w","1–7 hari lagi"],["far","> 7 hari lagi"],["none","Tanpa PDD"]].forEach(function(p){var c=npN(bD.filter(function(x){return spBk(x)===p[0]}));if(c||SP.day===p[0])chip(p[1],c,SP.day===p[0],function(){SP.day=SP.day===p[0]?0:p[0];render()})});
   var tb=el("div",{cls:"spbar"});bar.parentNode.insertBefore(tb,bar.nextSibling);tb.id="spTyBar";tb.appendChild(el("div",{cls:"splb"},"Tipe NP"));var bT=mine.filter(function(x){return okRd(x)&&okQ(x)&&okDay(x)});
   var tc={},tv=[];TYPES.forEach(function(ty){var c=npN(bT.filter(function(x){return x.n.t.key===ty.key}));if(c||SP.type.indexOf(ty.short)>=0){tc[ty.short]=c;tv.push(ty.short)}});
-  var tw=el("div",{cls:"spdd"});tw.appendChild(mfBtn("Tipe NP",tv,SP.type,function(sel){SP.type=sel.length===tv.length?[]:sel;render()},tc));tb.appendChild(tw);
+  var tw=el("div",{cls:"sptyc"});chip("Semua",npN(bT),!SP.type.length,function(){SP.type=[];render()},tw);tv.forEach(function(v){chip(v,tc[v],SP.type.indexOf(v)>=0,function(){var i=SP.type.indexOf(v);if(i>=0)SP.type.splice(i,1);else SP.type.push(v);if(SP.type.length===tv.length)SP.type=[];render()},tw)});tb.appendChild(tw);tb.appendChild(el("div",{cls:"hint",style:"margin:2px 0 0;width:100%"},"Bisa pilih lebih dari satu: ketuk tipe untuk menambah / menghapus."));
   var L=mine.filter(function(x){return okDay(x)&&okQ(x)&&okTy(x)}),nS=L.filter(function(x){return x.rd==="Siap"}).length,nB=L.length-nS;
   function sbox(lbl,v,c,key){var b=el("button",{cls:"spsb "+c+(SP.rd===key?" on":""),type:"button"});b.appendChild(el("b",null,fn(v)));b.appendChild(el("span",null,lbl));b.onclick=function(){SP.rd=SP.rd===key?"":key;render()};sum.appendChild(b)}
   sbox("NP",npN(L),"",""),sbox("Item siap",nS,"g","Siap"),sbox("Item belum siap",nB,"r","Belum siap");
@@ -1298,8 +1305,9 @@ var spT;$("spQ").oninput=function(){var v=this.value;clearTimeout(spT);spT=setTi
 var FU={day:0,sub:{},type:{},ready:{},cat:{}},FUCUR=[],FUCATS=[];
 function readyOf(o){if(o.srcSt==="Consignment")return o.wmsQ==null?"Consignment":o.wmsQ>=o.osN?"Siap":"Belum siap";return o.srcSt==="Stok toko"||o.srcSt==="Sudah datang sesuai qty"?"Siap":"Belum siap"}
 /* Rekap NP per hari (PDD hari ini – H-7), filter sama dengan kartu Follow Up Terjual (state FU dipakai bersama) */
-function renderRekap(all){
-  $("rkHint").textContent="NP dengan Promise Delivery Date hari ini sampai H-7 dari tanggal tarik report Outstanding NP ("+fd(D.rep)+"). Filter di kartu ini sama dan tersambung dengan kartu Follow Up Terjual.";
+function renderRekap(all0){
+  var all=all0.filter(function(x){return !x.o.carry}),nCC={};all0.forEach(function(x){if(x.o.carry)nCC[x.n.np]=1});var RKMAX=60;
+  $("rkHint").textContent="NP dengan Promise Delivery Date hari ini sampai H-7 dari tanggal tarik report Outstanding NP ("+fd(D.rep)+"). Filter di kartu ini sama dan tersambung dengan kartu Follow Up Terjual. NP tipe Cash and Carry (via PND / via Gudang) tidak dihitung"+(Object.keys(nCC).length?" ("+fn(Object.keys(nCC).length)+" NP dikecualikan)":"")+". Batas "+RKMAX+" NP per hari: lebih dari itu ditandai merah.";
   function okDay(x){return !FU.day||(FU.day==="t"?x.h===0:x.h===FU.day)}
   function okSub(x){return !Object.keys(FU.sub).length||FU.sub[jenisOf(x.n.cm)]}
   function okType(x){return !Object.keys(FU.type).length||FU.type[x.n.t.key]}
@@ -1330,14 +1338,16 @@ function renderRekap(all){
   var G={};L.forEach(function(x){var g=G[x.h]||(G[x.h]={h:x.h,np:{},cu:{},it:0,q:0});g.np[x.n.np]=1;g.cu[norm(x.n.cust).toUpperCase()||"(tanpa nama)"]=1;g.it++;g.q+=num(x.o.osN)});
   var T={np:{},cu:{},it:0,q:0},tb=$("rkTbl");tb.innerHTML="";
   var hd=el("thead"),hr=el("tr");["PDD","Tanggal","Total NP","Total Customer","Total Item","Total Qty"].forEach(function(c,i){hr.appendChild(el("th",{style:i>1?"text-align:right":""},c))});hd.appendChild(hr);tb.appendChild(hd);
-  var body=el("tbody"),DN=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+  var body=el("tbody"),DN=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],over=[];
   for(var d=0;d<=7;d++){var g=G[d];if(!g&&FU.day)continue;var dt=new Date(D.rep.getFullYear(),D.rep.getMonth(),D.rep.getDate()+d),tr=el("tr",{cls:g?"":"rk0"});
     tr.appendChild(el("td",{style:"font-weight:700"},d===0?"Hari ini":"H-"+d));tr.appendChild(el("td",null,DN[dt.getDay()]+", "+fd(dt)));
-    var np=g?Object.keys(g.np).length:0,cu=g?Object.keys(g.cu).length:0;[np,cu,g?g.it:0,g?g.q:0].forEach(function(v,i){tr.appendChild(el("td",{style:"text-align:right;"+(i<2?"font-weight:700":"")},fn(v)))});
+    var np=g?Object.keys(g.np).length:0,cu=g?Object.keys(g.cu).length:0;if(np>RKMAX){tr.className="rkover";over.push((d===0?"Hari ini":"H-"+d)+" ("+DN[dt.getDay()]+", "+fd(dt)+"): "+fn(np)+" NP")}[np,cu,g?g.it:0,g?g.q:0].forEach(function(v,i){var td=el("td",{style:"text-align:right;"+(i<2?"font-weight:700":"")},fn(v));if(i===0&&np>RKMAX)td.appendChild(el("span",{cls:"rkbadge"},"+"+fn(np-RKMAX)));tr.appendChild(td)});
     if(g){Object.keys(g.np).forEach(function(k){T.np[k]=1});Object.keys(g.cu).forEach(function(k){T.cu[k]=1});T.it+=g.it;T.q+=g.q}
     (function(d){tr.style.cursor="pointer";tr.title="Klik untuk filter PDD ini";tr.onclick=function(){var v=d===0?"t":d;FU.day=FU.day===v?0:v;render()}})(d);body.appendChild(tr)}
   tb.appendChild(body);var ft=el("tfoot"),fr=el("tr");fr.appendChild(el("td",{colspan:"2"},"Total"));[Object.keys(T.np).length,Object.keys(T.cu).length,T.it,T.q].forEach(function(v){fr.appendChild(el("td",{style:"text-align:right"},fn(v)))});ft.appendChild(fr);tb.appendChild(ft);
+  var wn=$("rkWarn");wn.innerHTML="";if(over.length){var w=el("div",{cls:"rkalert"});w.appendChild(el("b",null,"⚠ Melebihi batas "+RKMAX+" NP per hari"));w.appendChild(el("div",null,over.join(" · ")));wn.appendChild(w)}
 }
+$("rkCap").onclick=function(e){e.stopPropagation();capCard($("rkCard"),this)};
 function fuLines(B){var out=[];B.forEach(function(n){if(n.late!=null&&n.late<=0&&n.late>=-7)n.lines.forEach(function(o){out.push({n:n,o:o,h:-n.late,rd:readyOf(o)})})});return out}
 function renderFU(all){
   $("fuHint").textContent="Item NP dengan Promise Delivery Date hari ini sampai 7 hari setelah tanggal tarik report Outstanding NP ("+fd(D.rep)+"). Pastikan barangnya siap sebelum tanggal kirim.";
@@ -1765,12 +1775,32 @@ var MOND=[
  {k:"exp",l:"Expired",w:"74px",f:function(x){return el("span",{style:"font-size:12px;white-space:nowrap"},x.exp?fd(x.exp):"–")}},
  {k:"cm",l:"Comment PO / TR",f:function(x){return el("div",{style:"min-width:120px;font-size:11.5px;line-height:1.3;white-space:normal;word-break:break-word;color:var(--fg2)"},x.cm||"–")}}];
 function monKey(x,k){return k==="to"?x.toS:k==="st"?(/Batal|ditutup/.test(x.stat)?"Batal":x.stat):k==="pdd"?(!x.pd?"none":x.dd<0?"late":"notlate"):x[k]}
-function monMatch(x,skip){var K=["use","src","ship","st","pdd","to"];for(var i=0;i<K.length;i++){var k=K[i];if(skip!==k&&MONF[k].length&&MONF[k].indexOf(monKey(x,k))<0)return false}
+var MONNEAR=null;
+/* pop-up notice saat tab Monitoring PO & TR dibuka: PDD Hari H, H-1, H-2 yang barangnya belum lengkap */
+function monPopup(){var L=(D&&D.potr)||[],R=L.filter(function(x){return x.open&&x.dd!=null&&x.dd>=0&&x.dd<=2});if(!R.length)return;
+  R.sort(function(a,b){return a.dd-b.dd||(a.no<b.no?-1:1)});var old=document.querySelector(".monpop");if(old)old.remove();
+  var ov=el("div",{cls:"vov monpop","data-html2canvas-ignore":"true"}),bx=el("div",{cls:"vbox",style:"width:min(820px,96vw);max-width:820px"});ov.appendChild(bx);ov.onclick=function(e){if(e.target===ov)ov.remove()};
+  var hd=el("div",{cls:"mphd"});hd.appendChild(el("b",null,"⚠ Notice · PDD mendekati, barang belum lengkap"));hd.appendChild(el("span",null,"Tanggal acuan "+fd(D0MON())+" · PO & TR yang sisanya belum diterima"));bx.appendChild(hd);
+  var sm=el("div",{cls:"mpsum"});[[0,"Hari H"],[1,"H-1"],[2,"H-2"]].forEach(function(p){var a=R.filter(function(x){return x.dd===p[0]}),np={};a.forEach(function(x){(x.np||"").split(", ").forEach(function(k){if(k)np[k]=1})});
+    var b=el("button",{type:"button",cls:"mpbox"+(a.length?" on":"")});b.appendChild(el("span",null,p[1]));b.appendChild(el("b",null,fn(a.length)+" baris"));b.appendChild(el("small",null,fn(Object.keys(np).length)+" NP"));b.onclick=function(){MONNEAR=p[0];MONP=0;ov.remove();renderMON();var t=$("monWarn");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})};sm.appendChild(b)});bx.appendChild(sm);
+  var tb=el("table",{cls:"mptbl"}),th=el("tr");["PDD","PO / TR","Item","Sisa","NP · Customer"].forEach(function(h){th.appendChild(el("th",null,h))});var thd=el("thead");thd.appendChild(th);tb.appendChild(thd);var bd=el("tbody");
+  R.slice(0,12).forEach(function(x){var r=el("tr");r.appendChild(el("td",{style:"white-space:nowrap;font-weight:800;color:#b42318"},(x.dd===0?"Hari H":"H-"+x.dd)+" · "+fd(x.pd)));var c1=el("td");c1.appendChild(el("b",null,x.no));c1.appendChild(el("div",{cls:"hint",style:"margin:0"},x.ven||""));r.appendChild(c1);
+    var c2=el("td");c2.appendChild(el("div",null,x.nm||x.item));c2.appendChild(el("div",{cls:"hint",style:"margin:0"},x.item));r.appendChild(c2);r.appendChild(el("td",{style:"text-align:right;font-weight:700"},fn(x.sisa)));
+    var c3=el("td");c3.appendChild(el("div",null,x.np||"-"));c3.appendChild(el("div",{cls:"hint",style:"margin:0"},x.cust||""));r.appendChild(c3);bd.appendChild(r)});tb.appendChild(bd);
+  var wr=el("div",{cls:"mpwrap"});wr.appendChild(tb);bx.appendChild(wr);if(R.length>12)bx.appendChild(el("div",{cls:"hint",style:"margin:6px 0 0"},"+"+fn(R.length-12)+" baris lainnya. Klik Hari H / H-1 / H-2 di atas untuk melihat semuanya di tabel."));
+  var ft=el("div",{cls:"mpft"}),cl=el("button",{cls:"btn on",type:"button"},"Mengerti, tutup");cl.onclick=function(){ov.remove()};ft.appendChild(cl);bx.appendChild(ft);document.body.appendChild(ov);
+}
+function D0MON(){return typeof D0!=="undefined"&&D0?D0:new Date()}
+function monMatch(x,skip){if(MONNEAR!==null&&!(x.open&&x.dd===MONNEAR))return false;var K=["use","src","ship","st","pdd","to"];for(var i=0;i<K.length;i++){var k=K[i];if(skip!==k&&MONF[k].length&&MONF[k].indexOf(monKey(x,k))<0)return false}
   if(skip!=="ven"&&MONF.ven.length&&MONF.ven.indexOf(x.ven||"(kosong)")<0)return false;if(skip!=="mon"&&MONF.mon.length&&MONF.mon.indexOf(x.mk?mlabel(x.mk):"(tanpa tanggal)")<0)return false;
   if(skip!=="cat"&&MONF.cat.length&&MONF.cat.indexOf(x.cat||"(Tanpa category)")<0)return false;if(skip!=="mb"&&MONF.mb.length&&MONF.mb.indexOf(x.mb||"(Tanpa master brand)")<0)return false;
   if(skip!=="q"&&MONF.q){var h=x.hay;if(MONF.q.toLowerCase().split(/\s+/).some(function(w){return w&&h.indexOf(w)<0}))return false}return true}
 function renderMON(){var L=(D&&D.potr)||[];
   $("monHint").textContent=L.length?"Semua baris Report PO By Date dan Transfer Request Status Detail. Terjual = PO/TR yang tercatat untuk NP (No NP di kolom NP / comment), Stock = tanpa NP. PDD diambil dari Comment PO/TR (tulisan PDD dd/mm/yyyy); bila tidak ada, dari PDD NP. Urutan: yang belum lengkap dulu, PDD lewat/terdekat paling atas. Qty diterima: PO dari Received Qty, TR dari TI Quantity.":"Upload Report PO By Date dan/atau Transfer Request Status Detail untuk melihat monitoring.";
+  (function(){var w=$("monWarn");w.innerHTML="";var c={0:{n:0,p:{}},1:{n:0,p:{}},2:{n:0,p:{}}};L.forEach(function(x){if(x.open&&x.dd!=null&&x.dd>=0&&x.dd<=2){c[x.dd].n++;(x.np||"").split(", ").forEach(function(k){if(k)c[x.dd].p[k]=1})}});
+    var tot=c[0].n+c[1].n+c[2].n;if(!tot&&MONNEAR===null)return;var b=el("div",{cls:"monalert"});b.appendChild(el("b",{cls:"t"},"⚠ PDD mendekati, barang belum lengkap:"));
+    [[0,"Hari H"],[1,"H-1"],[2,"H-2"]].forEach(function(p){var it=c[p[0]];var bt=el("button",{type:"button",cls:MONNEAR===p[0]?"on":"",title:"Klik untuk tampilkan baris ini saja"},p[1]+" · "+fn(it.n)+" baris / "+fn(Object.keys(it.p).length)+" NP");bt.onclick=function(){MONNEAR=MONNEAR===p[0]?null:p[0];MONP=0;renderMON()};b.appendChild(bt)});
+    if(MONNEAR!==null){var x0=el("button",{type:"button"},"✕ Tampilkan semua");x0.onclick=function(){MONNEAR=null;MONP=0;renderMON()};b.appendChild(x0)}w.appendChild(b)})();
   var bar=$("monBar");bar.innerHTML="";bar.classList.add("mgbar");
   function set(k,v){var a=MONF[k],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);MONP=0;renderMON()}
   /* semua filter: dropdown pilihan ganda (Cari pilihan, Pilih semua, Hapus, Selesai) */
@@ -1863,7 +1893,7 @@ $("monXls").onclick=function(){if(!MONCUR.length){toast("Tidak ada baris untuk d
   if(DLNS){DLNS.save({filename:fnm,data:blob}).then(ok,function(e){if(e&&e.code!=="declined")toast("Gagal mengunduh ("+(e&&e.code||"error")+").")})}
   else{try{var u=URL.createObjectURL(blob),a=el("a",{href:u,download:fnm});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);ok()}catch(e){toast("Unduh tidak tersedia di tampilan ini.")}}
 };
-$("tabMON").onclick=function(){setView("mon")};$("tabTDN").onclick=function(){setView("tdn")};
+$("tabMON").onclick=function(){setView("mon");setTimeout(monPopup,60)};$("tabTDN").onclick=function(){setView("tdn")};
 /* WA Vendor dari Monitoring PO & TR: hanya PO/TR yang belum lengkap (belum datang / partial) sesuai filter */
 function monAsItem(x){var nps=String(x.np||"").split(/,\s*/).filter(Boolean);var o={t:{src:x.kind},itemNo:x.item,item:x.nm||x.item,brand:x.br||"",mbrand:x.mb||"",vendor:x.ven,cm:x.cm||"",srcSt:x.rq>0?"Partial":"Belum datang"};
   if(x.kind==="PO"){o.po=x.no;o.poR={po:x.no,oq:x.oq,rq:x.rq,st:x.ds,vendor:x.ven}}else{o.trNo=x.no;o.trR={tr:x.no,q:x.oq,tiQ:x.rq,st:x.ds,fromC:x.ven,fromN:""};o.trFrom=x.ven}
