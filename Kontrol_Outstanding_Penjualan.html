@@ -789,6 +789,8 @@ function build(all){
       Object.keys(PA).forEach(function(n){addPO(n,PA[n])});Object.keys(TA).forEach(function(n){addTR(n,TA[n])});}
     return o;
   });
+  /* NPType Cash&Carry (via PnD / via Gudang Store) tidak dibaca sebagai data outstanding */
+  var ccNP={};lines=lines.filter(function(o){if(o.carry){ccNP[norm(o.np)]=1;return false}return true});var cntCC=Object.keys(ccNP).length;
   // laporan OTS mengulang baris NP+item untuk tiap PO/TR: gabungkan jadi satu baris
   var dk={},ded=[];
   lines.forEach(function(o){var k=[norm(o.np),o.itemNo,norm(o.rc),o.qtyN,o.osN,num(o.ship),norm(o.cm)].join("|"),f=dk[k];
@@ -819,7 +821,7 @@ function build(all){
     var nc=n.lines.filter(function(o){return o.srcSt!=="Consignment"});n.ready=n.t.src!=="STOK"&&nc.length>0&&nc.every(function(o){return o.srcSt==="Sudah datang sesuai qty"});
     n.hay=(n.np+" "+n.cust+" "+n.ph+" "+n.cp+" "+n.rc+" "+n.sales+" "+n.cm+" "+n.lines.map(function(o){return o.item+" "+o.itemNo+" "+(o.po||"")+" "+(o.trNo||"")}).join(" ")).toLowerCase();
   });
-  return {rep:rep,time:st.time,store:norm(store),lines:lines,nps:nps,cntPO:cntPO,cntTR:cntTR,cntCm:cntCm,potr:monBuild(all,lines)};
+  return {rep:rep,time:st.time,store:norm(store),lines:lines,nps:nps,cntPO:cntPO,cntTR:cntTR,cntCm:cntCm,cntCC:cntCC,potr:monBuild(all,lines)};
 }
 
 // ---------- state ----------
@@ -1307,7 +1309,7 @@ function readyOf(o){if(o.srcSt==="Consignment")return o.wmsQ==null?"Consignment"
 /* Rekap NP per hari (PDD hari ini – H-7), filter sama dengan kartu Follow Up Terjual (state FU dipakai bersama) */
 function renderRekap(all0){
   var all=all0.filter(function(x){return !x.o.carry}),nCC={};all0.forEach(function(x){if(x.o.carry)nCC[x.n.np]=1});var RKMAX=60;
-  $("rkHint").textContent="NP dengan Promise Delivery Date hari ini sampai H-7 dari tanggal tarik report Outstanding NP ("+fd(D.rep)+"). Filter di kartu ini sama dan tersambung dengan kartu Follow Up Terjual. NP tipe Cash and Carry (via PND / via Gudang) tidak dihitung"+(Object.keys(nCC).length?" ("+fn(Object.keys(nCC).length)+" NP dikecualikan)":"")+". Batas "+RKMAX+" NP per hari: lebih dari itu ditandai merah.";
+  $("rkHint").textContent="NP dengan Promise Delivery Date hari ini sampai H-7 dari tanggal tarik report Outstanding NP ("+fd(D.rep)+"). Filter di kartu ini sama dan tersambung dengan kartu Follow Up Terjual."+(D.cntCC?" NP tipe Cash&Carry (via PnD / via Gudang Store) tidak dibaca sebagai outstanding ("+fn(D.cntCC)+" NP dikecualikan).":"")+" Batas "+RKMAX+" NP per hari: lebih dari itu ditandai merah.";
   function okDay(x){return !FU.day||(FU.day==="t"?x.h===0:x.h===FU.day)}
   function okSub(x){return !Object.keys(FU.sub).length||FU.sub[jenisOf(x.n.cm)]}
   function okType(x){return !Object.keys(FU.type).length||FU.type[x.n.t.key]}
@@ -1705,7 +1707,7 @@ function card(kind,label){
     c.appendChild(el("div",{cls:"d"},st.d.getDate()+" "+MN[st.d.getMonth()]+" "+st.d.getFullYear()+(st.time?" pukul "+st.time:"")))}
   else{p.textContent="–";c.appendChild(el("div",{cls:"d"},"–"))}
   c.appendChild(el("div",{cls:"k"},"TARIK REPORT"));c.appendChild(el("div",{cls:"r"},KINDS[kind].name));
-  var extra0=kind==="ots"?((D&&D.store?D.store+" · ":"")+fn(sn.rows.length)+" item"):kind==="po"?(fn(D?D.cntPO:0)+" item NP terisi nomor PO dari report ini"):kind==="tr"?(fn(D?D.cntTR:0)+" item NP terisi nomor TR dari report ini"):kind==="oto"?(fn(sn.rows.length)+" baris TO · "+fn(tdnRows().filter(function(x){return x.sold&&x.src!=="PO"}).length)+" item terjual"):(fn(sn.rows.length)+" kode item");
+  var extra0=kind==="ots"?((D&&D.store?D.store+" · ":"")+fn(sn.rows.length)+" item"+(D&&D.cntCC?" · "+fn(D.cntCC)+" NP Cash&Carry tidak dibaca":"")):kind==="po"?(fn(D?D.cntPO:0)+" item NP terisi nomor PO dari report ini"):kind==="tr"?(fn(D?D.cntTR:0)+" item NP terisi nomor TR dari report ini"):kind==="oto"?(fn(sn.rows.length)+" baris TO · "+fn(tdnRows().filter(function(x){return x.sold&&x.src!=="PO"}).length)+" item terjual"):(fn(sn.rows.length)+" kode item");
   if(kind!=="ots"){var extra=extra0;c.appendChild(el("div",{cls:"s"},extra+" · "+SRCS[kind]))}
 }
 /* ===== Monitoring PO & TR: semua baris Report PO By Date & TR Status Detail, ditandai Terjual / Stock ===== */
